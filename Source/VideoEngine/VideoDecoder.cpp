@@ -81,6 +81,12 @@ bool VideoDecoder::openVideoStream()
     }
 
     videoStreamIndex = streamIndex;
+
+    const AVRational rate = formatContext->streams[streamIndex]->avg_frame_rate.num != 0
+        ? formatContext->streams[streamIndex]->avg_frame_rate
+        : formatContext->streams[streamIndex]->r_frame_rate;
+    frameRateFps = rate.den != 0 ? av_q2d(rate) : 0.0;
+
     return true;
 }
 
@@ -126,6 +132,7 @@ void VideoDecoder::closeVideoStream()
         videoCodecContext = nullptr;
     }
     videoStreamIndex = -1;
+    frameRateFps = 0.0;
 }
 
 void VideoDecoder::closeAudioStream()

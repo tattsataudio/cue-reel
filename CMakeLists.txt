@@ -43,10 +43,14 @@ target_sources(VidVST PRIVATE
     Source/VideoEngine/VideoDecoder.cpp
     Source/VideoEngine/VideoEngine.cpp
     Source/VideoEngine/FrameCache.cpp
+    Source/VideoEngine/ThumbnailGenerator.cpp
     Source/EditModel/ClipTimeline.cpp
     Source/UI/PlayerView.cpp
     Source/UI/VideoFrameComponent.cpp
     Source/UI/TimelineEditorComponent.cpp
+    Source/UI/ClipStripComponent.cpp
+    Source/UI/TimeRulerComponent.cpp
+    Source/UI/PlayheadOverlayComponent.cpp
     Source/UI/TransportOverlay.cpp
 )
 

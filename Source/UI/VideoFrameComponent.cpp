@@ -21,6 +21,14 @@ void VideoFrameComponent::timerCallback()
         currentFrame = frame.image;
         repaint();
     }
+    else if (currentFrame.isValid())
+    {
+        // The engine has nothing to show right now (e.g. a gap between/before clips on the
+        // timeline) - clear the stale frame instead of leaving the last displayed image frozen
+        // on screen; paint() already renders black (plus a status label) for an invalid frame.
+        currentFrame = juce::Image();
+        repaint();
+    }
 }
 
 void VideoFrameComponent::paint(juce::Graphics& g)

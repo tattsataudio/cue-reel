@@ -36,6 +36,8 @@ public:
 
     bool isOpen() const { return formatContext != nullptr; }
     double getDurationSeconds() const { return durationSeconds; }
+    /** Video stream's average frame rate in frames/second, or 0.0 if unknown/no video stream. */
+    double getFrameRate() const { return frameRateFps; }
     bool hasVideo() const { return videoStreamIndex >= 0; }
     bool hasAudio() const { return audioStreamIndex >= 0; }
     int getAudioSampleRate() const { return audioSampleRate; }
@@ -79,6 +81,7 @@ private:
     int videoStreamIndex = -1;
     AVCodecContext* videoCodecContext = nullptr;
     SwsContext* swsContext = nullptr;
+    double frameRateFps = 0.0;
 
     int audioStreamIndex = -1;
     AVCodecContext* audioCodecContext = nullptr;

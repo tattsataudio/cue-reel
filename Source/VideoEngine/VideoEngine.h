@@ -40,10 +40,29 @@ public:
     /** Message thread only. */
     VideoFramePayload getCurrentVideoFrame() const { return frameCache.getLatestVideoFrame(); }
 
+    /** Safe to call from any thread (single atomic load) - the most recently requested
+        timeline position, in global seconds. Used by the UI to draw a playhead indicator that
+        stays accurate even when no video frame is currently valid (e.g. during a gap between
+        clips, or before playback has produced its first frame), unlike getCurrentVideoFrame()'s
+        presentationTimeSeconds which only updates when a frame is actually published. */
+    double getCurrentPlayheadSeconds() const { return targetTimelineSeconds.load(std::memory_order_relaxed); }
+
     /** Probes a file's duration without affecting playback state - used by the UI/EditCommands
         before calling ClipTimeline::addClip, since ClipTimeline itself never touches FFmpeg.
         Safe to call from the message thread; opens and closes a throwaway VideoDecoder. */
     static double probeDurationSeconds(const juce::File& file);
+
+    struct ProbeResult
+    {
+        double durationSeconds = 0.0;
+        double frameRateFps = 0.0;
+        bool isValid() const { return durationSeconds > 0.0; }
+    };
+
+    /** Probes a file's duration and video frame rate in one open/close pass - preferred over
+        probeDurationSeconds when both are needed (e.g. EditCommands::addClip), so the file is
+        only opened once. Safe to call from the message thread. */
+    static ProbeResult probe(const juce::File& file);
 
 private:
     void run() override; // juce::Thread - this is the decode thread
@@ -66,12 +85,27 @@ private:
     ActiveClip preloadedNextClip;
     double lastDecodedTimelineSeconds = -1.0;
 
-    // Presentation timestamps (in the CURRENT clip's local seconds) of what has actually
-    // been published/queued so far. A new video frame or audio chunk is only decoded once
-    // the target position has advanced past these - otherwise decoding "the next frame in
-    // sequence" every decode-thread loop tick (every few ms) would race through the whole
-    // clip far faster than the host's playhead is actually moving (each video frame covers
-    // ~33ms of content; the decode thread ticks every ~2-15ms).
+    // The clip-local time (pos.localTimeSeconds) as of the last tick that actually processed
+    // (i.e. wasn't short-circuited by the "nothing to do" bail-out) - updated every such tick,
+    // unlike lastPublishedVideoPts below which only updates once per actually-decoded frame
+    // (~33ms apart). Used to detect an in-place trim edit of the on-screen clip while the
+    // playhead is frozen (paused) - see the needsSeek/localMappingChanged logic in run().
+    double lastDecodedLocalTimeSeconds = -1.0;
+
+    // Presentation timestamps of what has actually been published/queued so far, expressed in
+    // GLOBAL timeline seconds (via ClipTimeline::clipToGlobalTime) - NOT the decoder's raw
+    // local clip-relative pts, because these are compared directly against `target`, which is
+    // always global. Storing the local pts here was a real bug: for any clip whose global
+    // start doesn't coincide with its local pts baseline (i.e. any clip beyond the very first,
+    // or - much more commonly now - any clip placed with a delay), `target` (global, large)
+    // would always appear to be far ahead of a locally-scaled lastPublishedVideoPts (small),
+    // so the "only decode once target has advanced past this" throttle below was permanently
+    // satisfied and the decode thread raced through frames as fast as it could tick instead of
+    // pacing to real time - i.e. the clip visibly played too fast. A new video frame or audio
+    // chunk is only decoded once the (global) target position has advanced past these -
+    // otherwise decoding "the next frame in sequence" every decode-thread loop tick (every few
+    // ms) would race through the whole clip far faster than the host's playhead is actually
+    // moving (each video frame covers ~33ms of content; the decode thread ticks every ~2-15ms).
     double lastPublishedVideoPts = -1.0;
     double lastQueuedAudioEndSeconds = -1.0;
 

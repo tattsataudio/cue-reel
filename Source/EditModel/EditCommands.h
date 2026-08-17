@@ -18,10 +18,10 @@ public:
     {
     }
 
-    void addClip(const juce::File& file, double sourceDurationSeconds)
+    void addClip(const juce::File& file, double sourceDurationSeconds, double frameRateFps = 0.0)
     {
         undoManager.beginNewTransaction("Add clip");
-        timeline.addClip(file, sourceDurationSeconds, &undoManager);
+        timeline.addClip(file, sourceDurationSeconds, frameRateFps, &undoManager);
     }
 
     void removeClip(int index)
@@ -40,6 +40,12 @@ public:
     {
         undoManager.beginNewTransaction("Trim clip");
         timeline.setTrimPoints(index, inPointSeconds, outPointSeconds, &undoManager);
+    }
+
+    void setClipStart(int index, double newStartSeconds)
+    {
+        undoManager.beginNewTransaction("Move clip");
+        timeline.setClipStart(index, newStartSeconds, &undoManager);
     }
 
     void undo() { undoManager.undo(); }

@@ -8,6 +8,7 @@ juce_add_console_app(VidVST_Tests PRODUCT_NAME "VidVST Tests")
 target_sources(VidVST_Tests PRIVATE
     TestRunner.cpp
     ClipTimelineTests.cpp
+    ClipStripLayoutTests.cpp
     ${CMAKE_SOURCE_DIR}/Source/EditModel/ClipTimeline.cpp
 )
 
@@ -17,6 +18,7 @@ target_link_libraries(VidVST_Tests PRIVATE
     juce::juce_core
     juce::juce_data_structures
     juce::juce_events
+    juce::juce_graphics
 )
 
 target_compile_definitions(VidVST_Tests PRIVATE JUCE_STANDALONE_APPLICATION=1)

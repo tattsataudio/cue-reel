@@ -42,6 +42,7 @@ touch `FrameCache` or `VideoEngine`, re-read this section before changing anythi
 | Audio thread (`processBlock`) | Read host position → atomic store target position; pull from audio ring buffer or output silence on miss | malloc, locks, FFmpeg calls, GUI calls |
 | Decode thread (`VideoEngine`'s internal thread) | Poll target position; seek/decode via FFmpeg; write audio ring buffer + video double-buffer; read a locked `ClipTimeline` snapshot (low frequency) | touching JUCE GUI components directly |
 | Message thread (UI) | Paint latest video frame (lock-free atomic index read); handle Edit button / `TimelineEditorComponent` input; mutate `ClipTimeline` (locked, low frequency) | any FFmpeg decode call; blocking on the decode thread |
+| Thumbnail worker thread (`ThumbnailGenerator`'s internal thread) | Dequeue thumbnail requests (clip file + timestamp) from the message thread; seek/decode via its own dedicated `VideoDecoder` instance; publish decoded images back to the message thread via `juce::MessageManager::callAsync` | touching JUCE Components directly; sharing a `VideoDecoder` instance or open file handle with `VideoEngine`'s decode thread; blocking the message thread |
 
 Do not add new threads without updating this table. See `Source/VideoEngine/` for the full design.
 
@@ -73,8 +74,11 @@ Artifacts land in `build/VidVST_artefacts/Debug/{Standalone,VST3,AU}/`.
 
 - Coordinates are top-left origin, component-local, in logical pixels — JUCE handles the Retina
   backing scale internally; don't hand-scale for DPI.
-- Prefer `juce::FlexBox`/`juce::Grid` for `TimelineEditorComponent` layout over manual
-  `setBounds()` math, since it's a dynamic clip list.
+- Prefer `juce::FlexBox`/`juce::Grid` for general dynamic UI layout (e.g. `TimelineEditorComponent`'s
+  top bar) over manual `setBounds()` math. `ClipStripComponent`'s filmstrip is the deliberate
+  exception: each clip's width is data-driven (proportional to trimmed duration via
+  `ClipStripLayout::computeClipBounds`), not a general flow layout, so manual bounds computation
+  there is intentional, not a shortcut.
 - `VideoFrameComponent` uses `juce::Image` + `g.drawImage()` (not OpenGL) in v1 — do not
   introduce `juce::OpenGLContext` without discussing the host-compatibility tradeoffs noted in
   the architecture plan (GL context lifecycle across host window reparenting is a real footgun).

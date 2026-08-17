@@ -81,6 +81,81 @@ public:
             expectEquals(pos.clipIndex, 0);
             expectWithinAbsoluteError(pos.localTimeSeconds, 10.0, 1e-6);
         }
+
+        beginTest("Frame rate round-trips through the ValueTree");
+        {
+            ClipTimeline timeline;
+            timeline.addClip(juce::File("/tmp/a.mp4"), 10.0, 29.97);
+            expectWithinAbsoluteError(timeline.getClip(0).frameRateFps, 29.97, 1e-6);
+
+            // Default (unspecified) frame rate stays 0.0 rather than some uninitialised value.
+            timeline.addClip(juce::File("/tmp/b.mp4"), 5.0);
+            expectWithinAbsoluteError(timeline.getClip(1).frameRateFps, 0.0, 1e-6);
+        }
+
+        beginTest("A clip repositioned to start with a delay produces silence/no-clip before it");
+        {
+            ClipTimeline timeline;
+            timeline.addClip(juce::File("/tmp/a.mp4"), 10.0);
+            timeline.setClipStart(0, 5.0);
+
+            expectWithinAbsoluteError(timeline.getClip(0).timelineStartSeconds, 5.0, 1e-6);
+
+            // Before the delayed start - a gap, not clip 0's content.
+            expectEquals(timeline.globalTimeToClip(0.0).clipIndex, -1);
+            expectEquals(timeline.globalTimeToClip(4.9).clipIndex, -1);
+
+            // At and after the delayed start - normal mapping, offset by the delay.
+            auto pos = timeline.globalTimeToClip(7.0);
+            expectEquals(pos.clipIndex, 0);
+            expectWithinAbsoluteError(pos.localTimeSeconds, 2.0, 1e-6);
+            expectWithinAbsoluteError(timeline.clipToGlobalTime(0, 2.0), 7.0, 1e-6);
+
+            // getTotalDuration reflects the rightmost extent, including the delay.
+            expectWithinAbsoluteError(timeline.getTotalDuration(), 15.0, 1e-6);
+        }
+
+        beginTest("A gap between two independently-placed clips produces silence, not the previous clip's tail");
+        {
+            ClipTimeline timeline;
+            timeline.addClip(juce::File("/tmp/a.mp4"), 5.0);   // defaults to start=0, [0,5)
+            timeline.addClip(juce::File("/tmp/b.mp4"), 5.0);   // defaults to start=5, [5,10)
+            timeline.setClipStart(1, 10.0);                     // move clip 1 out to [10,15) - a 5s gap
+
+            expectEquals(timeline.globalTimeToClip(4.0).clipIndex, 0);
+            expectEquals(timeline.globalTimeToClip(7.0).clipIndex, -1); // in the gap
+            auto pos = timeline.globalTimeToClip(12.0);
+            expectEquals(pos.clipIndex, 1);
+            expectWithinAbsoluteError(pos.localTimeSeconds, 2.0, 1e-6);
+
+            // Past everything clamps to whichever clip ends last (clip 1, ending at 15).
+            auto past = timeline.globalTimeToClip(999.0);
+            expectEquals(past.clipIndex, 1);
+            expectWithinAbsoluteError(past.localTimeSeconds, 5.0, 1e-6);
+        }
+
+        beginTest("setClipStart clamps negative positions to zero");
+        {
+            ClipTimeline timeline;
+            timeline.addClip(juce::File("/tmp/a.mp4"), 10.0);
+            timeline.setClipStart(0, -3.0);
+            expectWithinAbsoluteError(timeline.getClip(0).timelineStartSeconds, 0.0, 1e-6);
+        }
+
+        beginTest("findNextClipInTime follows timeline position, not list order");
+        {
+            ClipTimeline timeline;
+            timeline.addClip(juce::File("/tmp/a.mp4"), 5.0);  // list index 0, default start=0
+            timeline.addClip(juce::File("/tmp/b.mp4"), 5.0);  // list index 1, default start=5
+            timeline.addClip(juce::File("/tmp/c.mp4"), 5.0);  // list index 2, default start=10
+
+            // Reorder the LIST so c comes before b, but leave their timeline positions as-is -
+            // the temporally-next clip after a must still be found by position (b, start=5),
+            // not by list adjacency (which would now suggest c).
+            timeline.moveClip(2, 1); // list order is now: a, c, b - b is now at list index 2
+
+            expectEquals(timeline.findNextClipInTime(0), 2); // -> b, still starting right at a's end (5), despite c now sitting next to a in the list
+        }
     }
 };
 
