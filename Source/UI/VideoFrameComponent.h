@@ -20,6 +20,7 @@ public:
 
 private:
     void timerCallback() override;
+    void paintWatermark(juce::Graphics&) const;
 
     VideoEngine& engine;
     juce::Image currentFrame;

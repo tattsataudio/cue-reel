@@ -6,8 +6,8 @@ namespace vidvst
 
 PlayheadOverlayComponent::PlayheadOverlayComponent(VideoEngine& engineIn) : engine(engineIn)
 {
-    // Must never intercept mouse input - it sits on top of ClipStripComponent's trim/move/
-    // select gestures and would otherwise silently swallow them.
+    // Must never intercept mouse input - it sits on top of the (read-only) FilmstripComponent
+    // and Viewport, and would otherwise silently swallow scroll/click input meant for them.
     setInterceptsMouseClicks(false, false);
     startTimerHz(30);
 }

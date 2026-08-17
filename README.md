@@ -2,9 +2,10 @@
 
 A VST3/AU plugin by **Tattsat Audio** (manufacturer code `Ttst`, plugin code `Vvst`) that embeds a
 video player inside a DAW. The default view displays the video frame matching the host's current
-playhead position. A timeline editor (top-right "Edit" button) lets you add multiple video clips,
-arrange them sequentially, and trim/cut them. The plugin emits the active clip's audio track as its
-audio output.
+playhead position. A toggleable filmstrip panel (top-right "Edit" button) lets you queue multiple
+video clips back-to-back via "Add Clip..." and shows a read-only, auto-scrolling view of the
+sequence and the current playhead position - there is no trim/reorder/delete. The plugin emits the
+active clip's audio track as its audio output.
 
 Built with [JUCE](https://juce.com) and [FFmpeg](https://ffmpeg.org). macOS only for v1
 (VST3, AU, Standalone; arm64).
@@ -66,7 +67,8 @@ Run this for any change to `VideoEngine`, `FrameCache`, or `PluginProcessor::pro
 Use the Standalone app for fast iteration, then confirm in a real DAW (Reaper recommended for
 quick plugin rescans).
 
-1. Add a clip via the Edit view — first frame displays in the Player view.
+1. Add a clip via the filmstrip panel's "Add Clip..." button — first frame displays in the
+   Player view.
 2. Press play — video and audio play together, roughly real-time.
 3. Move the DAW playhead while stopped — the displayed frame updates to match (this is the
    core requirement: the plugin must always show the frame at the current playhead position).
@@ -74,10 +76,11 @@ quick plugin rescans).
    audio glitches/clicks are not.
 5. Loop region playback — clean restart at the loop boundary, no pop or frame flash.
 6. Rewind to start / jump to a far position — re-seek completes correctly.
-7. Add a second clip, trim the first clip's out-point, play across the cut — clean transition,
-   no doubled or dropped frames.
-8. Reorder clips in the timeline editor — playback order updates accordingly.
-9. Save the DAW project, close it, reopen — clip list, trim points, and order round-trip
-   correctly from the plugin's saved state.
+7. Add a second clip, play across the cut into it — clean transition, no doubled or dropped
+   frames.
+8. Play forward with the filmstrip panel open — it auto-scrolls to keep the playhead visible as
+   it moves past the currently visible edge.
+9. Save the DAW project, close it, reopen — clip list and order round-trip correctly from the
+   plugin's saved state.
 10. Move or rename a referenced video file, then reload the project — the plugin shows a clear
     "file not found" state instead of crashing or failing silently.

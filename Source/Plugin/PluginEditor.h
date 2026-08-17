@@ -3,7 +3,6 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "PluginProcessor.h"
 #include "../UI/PlayerView.h"
-#include "../UI/TimelineEditorComponent.h"
 
 namespace vidvst
 {
@@ -18,11 +17,7 @@ public:
     void resized() override;
 
 private:
-    void showTimelineEditor();
-    void showPlayerView();
-
     PlayerView playerView;
-    TimelineEditorComponent timelineEditor;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(VidVSTAudioProcessorEditor)
 };

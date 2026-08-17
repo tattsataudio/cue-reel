@@ -3,6 +3,7 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "../EditModel/ClipTimeline.h"
 #include "../EditModel/EditCommands.h"
+#include "../EditModel/DisplaySettings.h"
 #include "../VideoEngine/VideoEngine.h"
 
 namespace vidvst
@@ -40,12 +41,14 @@ public:
     ClipTimeline& getClipTimeline() { return clipTimeline; }
     EditCommands& getEditCommands() { return editCommands; }
     VideoEngine& getVideoEngine() { return videoEngine; }
+    DisplaySettings& getDisplaySettings() { return displaySettings; }
 
 private:
     ClipTimeline clipTimeline;
     juce::UndoManager undoManager;
     EditCommands editCommands;
     VideoEngine videoEngine;
+    DisplaySettings displaySettings;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(VidVSTAudioProcessor)
 };

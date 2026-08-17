@@ -1,5 +1,5 @@
 #include "TimeRulerComponent.h"
-#include "ClipStripLayout.h"
+#include "FilmstripLayout.h"
 #include <cmath>
 
 namespace vidvst
@@ -36,7 +36,7 @@ void TimeRulerComponent::paint(juce::Graphics& g)
     if (pixelsPerSecond <= 0.0)
         return;
 
-    const double interval = ClipStripLayout::chooseGridIntervalSeconds(pixelsPerSecond);
+    const double interval = FilmstripLayout::chooseGridIntervalSeconds(pixelsPerSecond);
     const double rangeEnd = juce::jmax(totalDurationSeconds, static_cast<double>(getWidth()) / pixelsPerSecond);
 
     g.setFont(juce::Font(juce::FontOptions(11.0f)));

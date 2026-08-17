@@ -5,20 +5,13 @@
 namespace vidvst
 {
 
-/** ValueTree-backed list of video clips freely placed on a single timeline track - each clip
-    has its own timelineStartSeconds and is not constrained to butt up against its neighbours,
-    so gaps (silence/blank video - e.g. a clip that starts a few seconds into the timeline) are
-    a normal, first-class arrangement, not an error case. This is the single source of truth
-    for the plugin's persisted state (see PluginProcessor::getStateInformation) and the only
-    class that understands the mapping between "global timeline seconds" and "(clip index,
-    seconds within that clip)".
-
-    List order (the ValueTree child order, changed via moveClip) no longer determines temporal
-    position - it's just the order clips are listed/iterated in the UI. Two clips MAY overlap in
-    time if placed that way; globalTimeToClip resolves an overlap by preferring the clip with
-    the lower list index (first in, first served) - overlapping placement is allowed but not a
-    primary use case, so this tie-break is deliberately simple rather than a full compositing
-    model.
+/** ValueTree-backed list of video clips on a single timeline track. There is no interactive
+    editing (trim/move/reorder/delete) - the only mutation is addClip, which always appends a
+    clip immediately after the current rightmost one, so the arrangement is always strictly
+    sequential/back-to-back in both list order and timelineStartSeconds. This is the single
+    source of truth for the plugin's persisted state (see PluginProcessor::getStateInformation)
+    and the only class that understands the mapping between "global timeline seconds" and
+    "(clip index, seconds within that clip)".
 
     Pure logic, no FFmpeg/decode dependency, so it is fully unit-testable (see Tests/).
     Not real-time safe to mutate (uses juce::ValueTree, which allocates) — only ever
@@ -52,31 +45,14 @@ public:
     int getNumClips() const;
     ClipInfo getClip(int index) const;
 
-    /** Appends a clip to the list, placed by default immediately after the current rightmost
-        clip (i.e. getTotalDuration()), so simply adding clips one after another still produces
-        the familiar back-to-back arrangement - callers reposition afterward via setClipStart if
-        they want a gap/delay or a different order in time. sourceDurationSeconds must be
-        supplied by the caller (typically probed via VideoEngine/VideoDecoder before calling
-        this) since ClipTimeline itself never touches FFmpeg. The clip is added untrimmed
-        (in = 0, out = sourceDurationSeconds). */
+    /** Appends a clip to the list, placed immediately after the current rightmost clip (i.e.
+        getTotalDuration()), so adding clips one after another always produces a strictly
+        sequential, back-to-back arrangement. sourceDurationSeconds must be supplied by the
+        caller (typically probed via VideoEngine/VideoDecoder before calling this) since
+        ClipTimeline itself never touches FFmpeg. The clip is added untrimmed (in = 0, out =
+        sourceDurationSeconds). */
     void addClip(const juce::File& file, double sourceDurationSeconds, double frameRateFps = 0.0,
                  juce::UndoManager* undoManager = nullptr);
-
-    void removeClip(int index, juce::UndoManager* undoManager = nullptr);
-
-    /** Reorders the clip at fromIndex so it ends up at toIndex in the list, shifting the
-        others. Does NOT change any clip's timelineStartSeconds (temporal position) - list
-        order and timeline position are independent; this only affects UI listing order and
-        the overlap tie-break in globalTimeToClip. */
-    void moveClip(int fromIndex, int toIndex, juce::UndoManager* undoManager = nullptr);
-
-    /** Clamps to [0, sourceDurationSeconds] and ensures inPoint < outPoint. */
-    void setTrimPoints(int index, double inPointSeconds, double outPointSeconds, juce::UndoManager* undoManager = nullptr);
-
-    /** Moves the clip freely to a new position on the global timeline. Clamped to >= 0; no
-        other constraint - a gap before/after/between clips (delay, or silence at the end) and
-        overlapping another clip are both allowed placements. */
-    void setClipStart(int index, double newStartSeconds, juce::UndoManager* undoManager = nullptr);
 
     /** The rightmost extent of the arrangement: the end time of whichever clip ends latest, or
         0.0 if there are no clips. NOT the sum of clip durations once clips have gaps between

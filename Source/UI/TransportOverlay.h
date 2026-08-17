@@ -6,15 +6,18 @@
 namespace vidvst
 {
 
-/** Small debugging overlay showing the current timeline position, useful for confirming
-    host sync without needing to eyeball the video frame. Not required for the plugin to
-    function - purely a diagnostic aid. */
+/** Small overlay showing the current timeline position as a timestamp plus a frame number
+    (derived from DisplaySettings' configurable frame rate - not any clip's own probed frame
+    rate, since a gap/silence has no clip to ask). Draws nothing when isEnabled returns false,
+    so the whole overlay can be toggled off from PlayerView's settings menu. */
 class TransportOverlay final : public juce::Component, private juce::Timer
 {
 public:
     TransportOverlay();
 
     std::function<double()> getTimelineSeconds;
+    std::function<double()> getFrameRateFps;
+    std::function<bool()> isEnabled;
 
     void paint(juce::Graphics&) override;
 

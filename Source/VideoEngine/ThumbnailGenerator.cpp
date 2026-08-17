@@ -27,47 +27,21 @@ void ThumbnailGenerator::requestStaticThumbnail(const juce::File& file, double t
     workAvailable.signal();
 }
 
-void ThumbnailGenerator::requestLiveDragPreview(const juce::File& file, double timestampSeconds)
-{
-    {
-        const juce::CriticalSection::ScopedLockType lock(queueLock);
-        pendingLiveRequest = Request { file.getFullPathName(), timestampSeconds };
-    }
-    workAvailable.signal();
-}
-
-void ThumbnailGenerator::cancelLiveDragPreview()
-{
-    const juce::CriticalSection::ScopedLockType lock(queueLock);
-    pendingLiveRequest.reset();
-}
-
 bool ThumbnailGenerator::waitForWork()
 {
     return workAvailable.wait(100);
 }
 
-std::optional<ThumbnailGenerator::Request> ThumbnailGenerator::takeNextRequest(bool& outIsLivePreview)
+std::optional<ThumbnailGenerator::Request> ThumbnailGenerator::takeNextRequest()
 {
     const juce::CriticalSection::ScopedLockType lock(queueLock);
 
-    if (pendingLiveRequest.has_value())
-    {
-        auto request = *pendingLiveRequest;
-        pendingLiveRequest.reset();
-        outIsLivePreview = true;
-        return request;
-    }
+    if (pendingStaticRequests.empty())
+        return std::nullopt;
 
-    if (! pendingStaticRequests.empty())
-    {
-        auto request = pendingStaticRequests.front();
-        pendingStaticRequests.pop_front();
-        outIsLivePreview = false;
-        return request;
-    }
-
-    return std::nullopt;
+    auto request = pendingStaticRequests.front();
+    pendingStaticRequests.pop_front();
+    return request;
 }
 
 juce::Image ThumbnailGenerator::decodeThumbnail(const Request& request)
@@ -125,8 +99,7 @@ void ThumbnailGenerator::run()
 
         for (;;)
         {
-            bool isLivePreview = false;
-            auto request = takeNextRequest(isLivePreview);
+            auto request = takeNextRequest();
             if (! request.has_value())
                 break;
 
@@ -139,10 +112,10 @@ void ThumbnailGenerator::run()
 
             const juce::String filePath = request->filePath;
             const double timestampSeconds = request->timestampSeconds;
-            juce::MessageManager::callAsync([this, filePath, timestampSeconds, thumbnail, isLivePreview]
+            juce::MessageManager::callAsync([this, filePath, timestampSeconds, thumbnail]
             {
                 if (onThumbnailReady)
-                    onThumbnailReady(filePath, timestampSeconds, thumbnail, isLivePreview);
+                    onThumbnailReady(filePath, timestampSeconds, thumbnail);
             });
         }
     }

@@ -5,11 +5,11 @@
 namespace vidvst
 {
 
-/** Paints a time ruler (tick marks + mm:ss/seconds labels) above the ClipStripComponent
-    filmstrip, at an adaptive interval (see ClipStripLayout::chooseGridIntervalSeconds) so
+/** Paints a time ruler (tick marks + mm:ss/seconds labels) above the FilmstripComponent
+    filmstrip, at an adaptive interval (see FilmstripLayout::chooseGridIntervalSeconds) so
     ticks never crowd together regardless of zoom level. Purely a painter - owns no state
-    beyond what it needs to draw; the container (TimelineEditorComponent) drives its width to
-    match the filmstrip's so both scroll in sync inside the same Viewport.
+    beyond what it needs to draw; the container (FilmstripPanel) drives its width to match the
+    filmstrip's so both scroll in sync inside the same Viewport.
 */
 class TimeRulerComponent final : public juce::Component
 {
@@ -17,7 +17,7 @@ public:
     TimeRulerComponent() = default;
 
     /** Sets the current zoom level and the timeline's total (trimmed) duration, and repaints.
-        pixelsPerSecondIn must match whatever ClipStripComponent is using so tick marks line
+        pixelsPerSecondIn must match whatever FilmstripComponent is using so tick marks line
         up with the clips below. */
     void setTimeRange(double pixelsPerSecondIn, double totalDurationSecondsIn);
 

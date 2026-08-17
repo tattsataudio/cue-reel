@@ -51,47 +51,6 @@ void ClipTimeline::addClip(const juce::File& file, double sourceDurationSeconds,
     state.appendChild(clip, undoManager);
 }
 
-void ClipTimeline::removeClip(int index, juce::UndoManager* undoManager)
-{
-    if (juce::isPositiveAndBelow(index, state.getNumChildren()))
-        state.removeChild(index, undoManager);
-}
-
-void ClipTimeline::moveClip(int fromIndex, int toIndex, juce::UndoManager* undoManager)
-{
-    const int numClips = state.getNumChildren();
-    if (! juce::isPositiveAndBelow(fromIndex, numClips) || ! juce::isPositiveAndBelow(toIndex, numClips))
-        return;
-
-    state.moveChild(fromIndex, toIndex, undoManager);
-}
-
-void ClipTimeline::setTrimPoints(int index, double inPointSeconds, double outPointSeconds, juce::UndoManager* undoManager)
-{
-    auto child = state.getChild(index);
-    if (! child.isValid())
-        return;
-
-    const double sourceDuration = static_cast<double>(child.getProperty(PROP_SOURCE_DURATION));
-    double clampedIn = juce::jlimit(0.0, sourceDuration, inPointSeconds);
-    double clampedOut = juce::jlimit(0.0, sourceDuration, outPointSeconds);
-
-    if (clampedOut <= clampedIn)
-        clampedOut = juce::jmin(sourceDuration, clampedIn + 0.001);
-
-    child.setProperty(PROP_IN_POINT, clampedIn, undoManager);
-    child.setProperty(PROP_OUT_POINT, clampedOut, undoManager);
-}
-
-void ClipTimeline::setClipStart(int index, double newStartSeconds, juce::UndoManager* undoManager)
-{
-    auto child = state.getChild(index);
-    if (! child.isValid())
-        return;
-
-    child.setProperty(PROP_TIMELINE_START, juce::jmax(0.0, newStartSeconds), undoManager);
-}
-
 double ClipTimeline::getTotalDuration() const
 {
     double rightmostEnd = 0.0;

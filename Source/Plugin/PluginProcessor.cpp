@@ -60,7 +60,11 @@ juce::AudioProcessorEditor* VidVSTAudioProcessor::createEditor()
 
 void VidVSTAudioProcessor::getStateInformation(juce::MemoryBlock& destData)
 {
-    if (auto xml = clipTimeline.getState().createXml())
+    juce::ValueTree root("VIDVST_STATE");
+    root.appendChild(clipTimeline.getState().createCopy(), nullptr);
+    root.appendChild(displaySettings.getState().createCopy(), nullptr);
+
+    if (auto xml = root.createXml())
         copyXmlToBinary(*xml, destData);
 }
 
@@ -68,9 +72,15 @@ void VidVSTAudioProcessor::setStateInformation(const void* data, int sizeInBytes
 {
     if (auto xml = getXmlFromBinary(data, sizeInBytes))
     {
-        auto newState = juce::ValueTree::fromXml(*xml);
-        if (newState.isValid())
-            clipTimeline.replaceState(newState);
+        auto root = juce::ValueTree::fromXml(*xml);
+        if (! root.isValid())
+            return;
+
+        if (auto timelineState = root.getChildWithName(ClipTimeline::ID_TIMELINE); timelineState.isValid())
+            clipTimeline.replaceState(timelineState);
+
+        if (auto displayState = root.getChildWithName(DisplaySettings::ID_DISPLAY_SETTINGS); displayState.isValid())
+            displaySettings.replaceState(displayState);
     }
 }
 

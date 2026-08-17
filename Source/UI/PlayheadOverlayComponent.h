@@ -21,7 +21,7 @@ public:
     explicit PlayheadOverlayComponent(VideoEngine& engineIn);
     ~PlayheadOverlayComponent() override;
 
-    /** Must match ClipStripComponent/TimeRulerComponent's current zoom so the playhead lines
+    /** Must match FilmstripComponent/TimeRulerComponent's current zoom so the playhead lines
         up with the same timestamps. */
     void setPixelsPerSecond(double pixelsPerSecondIn);
 

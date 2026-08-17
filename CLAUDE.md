@@ -4,8 +4,10 @@
 
 A macOS VST3/AU/Standalone plugin (JUCE + FFmpeg) by Tattsat Audio that displays the video frame
 at the DAW's current playhead position and emits the video's audio track as plugin audio output.
-Secondary feature: a multi-clip sequential timeline editor (a "mini NLE") for arranging multiple
-video files, accessed via a top-right button on the default player view.
+Secondary feature: multiple video files can be queued back-to-back via "Add Clip..." on a
+toggleable filmstrip panel (accessed via a top-right button on the default player view) that
+shows a read-only, auto-scrolling view of the sequence and the current playhead position. There
+is no interactive editing (no trim/move/reorder/delete) - clips always play in the order added.
 
 ## License
 
@@ -41,7 +43,7 @@ touch `FrameCache` or `VideoEngine`, re-read this section before changing anythi
 |---|---|---|
 | Audio thread (`processBlock`) | Read host position → atomic store target position; pull from audio ring buffer or output silence on miss | malloc, locks, FFmpeg calls, GUI calls |
 | Decode thread (`VideoEngine`'s internal thread) | Poll target position; seek/decode via FFmpeg; write audio ring buffer + video double-buffer; read a locked `ClipTimeline` snapshot (low frequency) | touching JUCE GUI components directly |
-| Message thread (UI) | Paint latest video frame (lock-free atomic index read); handle Edit button / `TimelineEditorComponent` input; mutate `ClipTimeline` (locked, low frequency) | any FFmpeg decode call; blocking on the decode thread |
+| Message thread (UI) | Paint latest video frame (lock-free atomic index read); handle Edit button / `FilmstripPanel` input (Add Clip, zoom, auto-scroll); mutate `ClipTimeline` via `addClip` only (locked, low frequency) | any FFmpeg decode call; blocking on the decode thread |
 | Thumbnail worker thread (`ThumbnailGenerator`'s internal thread) | Dequeue thumbnail requests (clip file + timestamp) from the message thread; seek/decode via its own dedicated `VideoDecoder` instance; publish decoded images back to the message thread via `juce::MessageManager::callAsync` | touching JUCE Components directly; sharing a `VideoDecoder` instance or open file handle with `VideoEngine`'s decode thread; blocking the message thread |
 
 Do not add new threads without updating this table. See `Source/VideoEngine/` for the full design.
@@ -62,8 +64,8 @@ Artifacts land in `build/VidVST_artefacts/Debug/{Standalone,VST3,AU}/`.
 
 ## Testing approach
 
-- Pure-logic unit tests (`ClipTimeline` time-mapping math, trim edge cases) live in `Tests/`
-  using `juce::UnitTestRunner` — run these for any `EditModel` change.
+- Pure-logic unit tests (`ClipTimeline` time-mapping math, `FilmstripLayout` bounds/grid math)
+  live in `Tests/` using `juce::UnitTestRunner` — run these for any `EditModel` change.
 - There is no automated audio-thread/decode-thread integration test (real-time + FFmpeg decode
   timing isn't practically unit-testable); changes to `VideoEngine`/`FrameCache`/`processBlock`
   require **manual** verification in the Standalone app and at least one real host (Reaper
@@ -74,11 +76,11 @@ Artifacts land in `build/VidVST_artefacts/Debug/{Standalone,VST3,AU}/`.
 
 - Coordinates are top-left origin, component-local, in logical pixels — JUCE handles the Retina
   backing scale internally; don't hand-scale for DPI.
-- Prefer `juce::FlexBox`/`juce::Grid` for general dynamic UI layout (e.g. `TimelineEditorComponent`'s
-  top bar) over manual `setBounds()` math. `ClipStripComponent`'s filmstrip is the deliberate
+- Prefer `juce::FlexBox`/`juce::Grid` for general dynamic UI layout (e.g. `FilmstripPanel`'s
+  top bar) over manual `setBounds()` math. `FilmstripComponent`'s filmstrip is the deliberate
   exception: each clip's width is data-driven (proportional to trimmed duration via
-  `ClipStripLayout::computeClipBounds`), not a general flow layout, so manual bounds computation
-  there is intentional, not a shortcut.
+  `FilmstripLayout::computeAbsoluteClipBounds`), not a general flow layout, so manual bounds
+  computation there is intentional, not a shortcut.
 - `VideoFrameComponent` uses `juce::Image` + `g.drawImage()` (not OpenGL) in v1 — do not
   introduce `juce::OpenGLContext` without discussing the host-compatibility tradeoffs noted in
   the architecture plan (GL context lifecycle across host window reparenting is a real footgun).

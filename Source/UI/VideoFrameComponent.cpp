@@ -39,10 +39,22 @@ void VideoFrameComponent::paint(juce::Graphics& g)
     {
         g.setColour(juce::Colours::grey);
         g.drawText("No video loaded", getLocalBounds(), juce::Justification::centred);
-        return;
+    }
+    else
+    {
+        g.drawImage(currentFrame, getLocalBounds().toFloat(), juce::RectanglePlacement::centred);
     }
 
-    g.drawImage(currentFrame, getLocalBounds().toFloat(), juce::RectanglePlacement::centred);
+    paintWatermark(g);
+}
+
+void VideoFrameComponent::paintWatermark(juce::Graphics& g) const
+{
+    const auto watermarkBounds = getLocalBounds().reduced(8).removeFromTop(20).removeFromLeft(160);
+
+    g.setColour(juce::Colours::white.withAlpha(0.6f));
+    g.setFont(juce::FontOptions(13.0f, juce::Font::bold));
+    g.drawText("Tattsat Audio", watermarkBounds, juce::Justification::centredLeft);
 }
 
 } // namespace vidvst
