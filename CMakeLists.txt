@@ -19,6 +19,15 @@ include(cmake/FetchJUCE.cmake)
 include(cmake/FetchFFmpeg.cmake)
 include(cmake/CompilerWarnings.cmake)
 
+# Poppins (SIL Open Font License - see Assets/Fonts/OFL.txt), embedded so the UI doesn't depend
+# on the font being installed on the host system. Loaded at runtime via Source/UI/Fonts.h.
+juce_add_binary_data(VidVSTFonts SOURCES
+    Assets/Fonts/PoppinsRegular.ttf
+    Assets/Fonts/PoppinsMedium.ttf
+    Assets/Fonts/PoppinsSemiBold.ttf
+    Assets/Fonts/PoppinsBold.ttf
+)
+
 juce_add_plugin(VidVST
     COMPANY_NAME                  "Tattsat Audio"
     BUNDLE_ID                     "com.tattsataudio.vidvst"
@@ -50,6 +59,10 @@ target_sources(VidVST PRIVATE
     Source/UI/VideoFrameComponent.cpp
     Source/UI/FilmstripPanel.cpp
     Source/UI/FilmstripComponent.cpp
+    Source/UI/VidVSTLookAndFeel.cpp
+    Source/UI/Icons.cpp
+    Source/UI/IconButton.cpp
+    Source/UI/Fonts.cpp
     Source/UI/TimeRulerComponent.cpp
     Source/UI/PlayheadOverlayComponent.cpp
     Source/UI/TransportOverlay.cpp
@@ -66,6 +79,7 @@ target_compile_definitions(VidVST PUBLIC
 
 target_link_libraries(VidVST PRIVATE
     ffmpeg_libs
+    VidVSTFonts
     juce::juce_audio_utils
     juce::juce_audio_processors
     juce::juce_dsp

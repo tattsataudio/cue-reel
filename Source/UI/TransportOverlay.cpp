@@ -1,4 +1,5 @@
 #include "TransportOverlay.h"
+#include "Theme.h"
 
 namespace vidvst
 {
@@ -37,11 +38,18 @@ void TransportOverlay::paint(juce::Graphics& g)
 
     auto text = juce::String::formatted("%02d:%02d:%02d.%02d", hours, minutes, secs, frameInSecond);
 
-    g.setColour(juce::Colours::black.withAlpha(0.6f));
-    g.fillRoundedRectangle(getLocalBounds().toFloat(), 4.0f);
+    // Styled like a hardware timecode/LCD readout - near-black well, thin border, amber
+    // monospace digits - rather than a plain translucent label.
+    auto bounds = getLocalBounds().toFloat();
 
-    g.setColour(juce::Colours::white);
-    g.setFont(juce::FontOptions(14.0f));
+    g.setColour(juce::Colours::black.withAlpha(0.75f));
+    g.fillRoundedRectangle(bounds, 3.0f);
+
+    g.setColour(Theme::strokeSubtle);
+    g.drawRoundedRectangle(bounds.reduced(0.5f), 3.0f, 1.0f);
+
+    g.setColour(Theme::accent);
+    g.setFont(Theme::monoFont(14.0f, true));
     g.drawText(text, getLocalBounds(), juce::Justification::centred);
 }
 

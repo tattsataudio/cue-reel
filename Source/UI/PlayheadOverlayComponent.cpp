@@ -1,4 +1,5 @@
 #include "PlayheadOverlayComponent.h"
+#include "Theme.h"
 #include <cmath>
 
 namespace vidvst
@@ -42,12 +43,12 @@ void PlayheadOverlayComponent::paint(juce::Graphics& g)
     if (x < 0.0f || x > static_cast<float>(getWidth()))
         return;
 
-    g.setColour(juce::Colours::red);
+    g.setColour(Theme::playhead);
     g.drawLine(x, 0.0f, x, static_cast<float>(getHeight()), 2.0f);
 
     juce::Path handle;
     handle.addTriangle(x - 5.0f, 0.0f, x + 5.0f, 0.0f, x, 8.0f);
-    g.setColour(juce::Colours::red);
+    g.setColour(Theme::playhead);
     g.fillPath(handle);
 }
 

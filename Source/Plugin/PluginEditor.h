@@ -3,6 +3,7 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "PluginProcessor.h"
 #include "../UI/PlayerView.h"
+#include "../UI/VidVSTLookAndFeel.h"
 
 namespace vidvst
 {
@@ -17,6 +18,7 @@ public:
     void resized() override;
 
 private:
+    VidVSTLookAndFeel lookAndFeel;
     PlayerView playerView;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(VidVSTAudioProcessorEditor)

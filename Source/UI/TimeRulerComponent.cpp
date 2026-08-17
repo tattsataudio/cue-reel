@@ -1,5 +1,6 @@
 #include "TimeRulerComponent.h"
 #include "FilmstripLayout.h"
+#include "Theme.h"
 #include <cmath>
 
 namespace vidvst
@@ -27,9 +28,9 @@ juce::String TimeRulerComponent::formatTimestamp(double seconds)
 
 void TimeRulerComponent::paint(juce::Graphics& g)
 {
-    g.fillAll(juce::Colour(0xff222226));
+    g.fillAll(Theme::panelBackgroundAlt);
 
-    g.setColour(juce::Colours::grey.withAlpha(0.4f));
+    g.setColour(Theme::strokeSubtle);
     g.drawLine(0.0f, static_cast<float>(getHeight()) - 0.5f, static_cast<float>(getWidth()),
                static_cast<float>(getHeight()) - 0.5f);
 
@@ -39,7 +40,7 @@ void TimeRulerComponent::paint(juce::Graphics& g)
     const double interval = FilmstripLayout::chooseGridIntervalSeconds(pixelsPerSecond);
     const double rangeEnd = juce::jmax(totalDurationSeconds, static_cast<double>(getWidth()) / pixelsPerSecond);
 
-    g.setFont(juce::Font(juce::FontOptions(11.0f)));
+    g.setFont(Theme::uiFont(11.0f));
 
     int tickIndex = 0;
     for (double t = 0.0; t <= rangeEnd + interval; t += interval, ++tickIndex)
@@ -49,13 +50,13 @@ void TimeRulerComponent::paint(juce::Graphics& g)
             break;
 
         const bool isMajor = (tickIndex % 5) == 0;
-        g.setColour(juce::Colours::grey.withAlpha(isMajor ? 0.9f : 0.5f));
+        g.setColour(Theme::textSecondary.withAlpha(isMajor ? 0.9f : 0.5f));
         g.drawVerticalLine(x, static_cast<float>(getHeight()) - (isMajor ? 10.0f : 6.0f),
                             static_cast<float>(getHeight()));
 
         if (isMajor)
         {
-            g.setColour(juce::Colours::lightgrey);
+            g.setColour(Theme::textSecondary);
             g.drawText(formatTimestamp(t), x + 3, 0, 80, getHeight() - 10, juce::Justification::centredLeft);
         }
     }

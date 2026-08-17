@@ -49,7 +49,8 @@ void VidVSTAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::
     const int numChannels = buffer.getNumChannels();
     const int numSamples = buffer.getNumSamples();
 
-    if (! videoEngine.getAudioForBlock(buffer.getArrayOfWritePointers(), numChannels, numSamples))
+    const bool gotAudio = videoEngine.getAudioForBlock(buffer.getArrayOfWritePointers(), numChannels, numSamples);
+    if (! gotAudio || videoEngine.isAudioMuted())
         buffer.clear();
 }
 
@@ -81,6 +82,11 @@ void VidVSTAudioProcessor::setStateInformation(const void* data, int sizeInBytes
 
         if (auto displayState = root.getChildWithName(DisplaySettings::ID_DISPLAY_SETTINGS); displayState.isValid())
             displaySettings.replaceState(displayState);
+
+        // Mirror the persisted mute flag into VideoEngine's audio-thread-safe atomic - the
+        // audio thread must never read displaySettings' ValueTree directly (see its class
+        // comment), so this is the one place that bridges a loaded project's mute state across.
+        videoEngine.setAudioMuted(displaySettings.isAudioMuted());
     }
 }
 

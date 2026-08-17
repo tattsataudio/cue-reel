@@ -34,8 +34,20 @@ public:
     void requestPosition(double timelineSeconds);
 
     /** Audio thread only. Fills channelPointers for numSamples; returns false (caller
-        must output silence) on a cache miss. */
+        must output silence) on a cache miss. Does NOT itself consult the mute flag - it always
+        pulls from (and thus drains) the ring buffer so decode-thread pacing stays correct
+        whether muted or not; callers check isAudioMuted() separately and silence the block
+        themselves. */
     bool getAudioForBlock(float* const* channelPointers, int numChannels, int numSamples);
+
+    /** Safe to call from any thread (single atomic store/load). Mutes the video's audio track
+        without affecting decode/ring-buffer state - PluginProcessor::processBlock silences the
+        output block itself when this is set, rather than this class skipping decode/consumption,
+        so unmuting resumes in sync instead of needing to catch up. This is the audio-thread-safe
+        mirror of DisplaySettings::isAudioMuted() (the persisted source of truth) - see
+        DisplaySettings' class comment for why the split exists. */
+    void setAudioMuted(bool shouldMute) { audioMuted.store(shouldMute, std::memory_order_relaxed); }
+    bool isAudioMuted() const { return audioMuted.load(std::memory_order_relaxed); }
 
     /** Message thread only. */
     VideoFramePayload getCurrentVideoFrame() const { return frameCache.getLatestVideoFrame(); }
@@ -72,6 +84,7 @@ private:
 
     std::atomic<double> targetTimelineSeconds { 0.0 };
     std::atomic<bool> prepared { false };
+    std::atomic<bool> audioMuted { false };
     double preparedSampleRate = 44100.0;
     int preparedNumChannels = 2;
 

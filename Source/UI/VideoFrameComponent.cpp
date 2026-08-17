@@ -1,4 +1,5 @@
 #include "VideoFrameComponent.h"
+#include "Theme.h"
 
 namespace vidvst
 {
@@ -37,7 +38,8 @@ void VideoFrameComponent::paint(juce::Graphics& g)
 
     if (! currentFrame.isValid())
     {
-        g.setColour(juce::Colours::grey);
+        g.setColour(Theme::textMuted);
+        g.setFont(Theme::uiFont(14.0f));
         g.drawText("No video loaded", getLocalBounds(), juce::Justification::centred);
     }
     else
@@ -52,8 +54,8 @@ void VideoFrameComponent::paintWatermark(juce::Graphics& g) const
 {
     const auto watermarkBounds = getLocalBounds().reduced(8).removeFromTop(20).removeFromLeft(160);
 
-    g.setColour(juce::Colours::white.withAlpha(0.6f));
-    g.setFont(juce::FontOptions(13.0f, juce::Font::bold));
+    g.setColour(Theme::textSecondary.withAlpha(0.7f));
+    g.setFont(Theme::uiFont(13.0f, true));
     g.drawText("Tattsat Audio", watermarkBounds, juce::Justification::centredLeft);
 }
 

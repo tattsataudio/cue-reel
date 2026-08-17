@@ -1,4 +1,5 @@
 #include "FilmstripPanel.h"
+#include "Theme.h"
 #include <cmath>
 
 namespace vidvst
@@ -121,9 +122,9 @@ void FilmstripPanel::resized()
 {
     auto bounds = getLocalBounds();
     auto topBar = bounds.removeFromTop(kTopBarHeightPx);
-    addClipButton.setBounds(topBar.removeFromLeft(100).reduced(4));
-    zoomInButton.setBounds(topBar.removeFromRight(32).reduced(4));
-    zoomOutButton.setBounds(topBar.removeFromRight(32).reduced(4));
+    addClipButton.setBounds(topBar.removeFromLeft(100).reduced(5));
+    zoomInButton.setBounds(topBar.removeFromRight(32).reduced(5));
+    zoomOutButton.setBounds(topBar.removeFromRight(32).reduced(5));
 
     stripViewport.setBounds(bounds);
     updateStripLayout();
@@ -131,7 +132,14 @@ void FilmstripPanel::resized()
 
 void FilmstripPanel::paint(juce::Graphics& g)
 {
-    g.fillAll(juce::Colour(0xff2a2a2e));
+    g.fillAll(Theme::panelBackground);
+
+    auto topBar = getLocalBounds().removeFromTop(kTopBarHeightPx);
+    g.setColour(Theme::panelBackgroundAlt);
+    g.fillRect(topBar);
+    g.setColour(Theme::strokeSubtle);
+    g.drawLine(0.0f, static_cast<float>(topBar.getBottom()) - 0.5f, static_cast<float>(topBar.getWidth()),
+               static_cast<float>(topBar.getBottom()) - 0.5f);
 }
 
 } // namespace vidvst

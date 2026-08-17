@@ -8,6 +8,8 @@ VidVSTAudioProcessorEditor::VidVSTAudioProcessorEditor(VidVSTAudioProcessor& pro
       playerView(processorIn.getVideoEngine(), processorIn.getClipTimeline(), processorIn.getEditCommands(),
                  processorIn.getDisplaySettings())
 {
+    setLookAndFeel(&lookAndFeel);
+
     addAndMakeVisible(playerView);
 
     setResizable(true, true);
@@ -15,7 +17,10 @@ VidVSTAudioProcessorEditor::VidVSTAudioProcessorEditor(VidVSTAudioProcessor& pro
     setSize(800, 500);
 }
 
-VidVSTAudioProcessorEditor::~VidVSTAudioProcessorEditor() = default;
+VidVSTAudioProcessorEditor::~VidVSTAudioProcessorEditor()
+{
+    setLookAndFeel(nullptr);
+}
 
 void VidVSTAudioProcessorEditor::paint(juce::Graphics& g)
 {

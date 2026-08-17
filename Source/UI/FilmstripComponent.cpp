@@ -1,4 +1,5 @@
 #include "FilmstripComponent.h"
+#include "Theme.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -151,11 +152,12 @@ void FilmstripComponent::resized()
 
 void FilmstripComponent::paint(juce::Graphics& g)
 {
-    g.fillAll(juce::Colour(0xff1e1e22));
+    g.fillAll(Theme::panelBackground);
 
     if (numClips == 0)
     {
-        g.setColour(juce::Colours::grey);
+        g.setColour(Theme::textMuted);
+        g.setFont(Theme::uiFont(13.0f));
         g.drawText("No clips - click \"Add Clip...\" to get started", getLocalBounds(), juce::Justification::centred);
         return;
     }
@@ -165,7 +167,7 @@ void FilmstripComponent::paint(juce::Graphics& g)
     if (pixelsPerSecond > 0.0)
     {
         const double interval = FilmstripLayout::chooseGridIntervalSeconds(pixelsPerSecond);
-        g.setColour(juce::Colours::white.withAlpha(0.06f));
+        g.setColour(juce::Colours::white.withAlpha(0.05f));
         for (double t = 0.0; t * pixelsPerSecond <= getWidth(); t += interval)
             g.drawVerticalLine(static_cast<int>(std::round(t * pixelsPerSecond)), 0.0f, static_cast<float>(getHeight()));
     }
@@ -178,7 +180,7 @@ void FilmstripComponent::paint(juce::Graphics& g)
         const auto bounds = layout[static_cast<size_t>(modelIndex)];
         const auto info = timeline.getClip(modelIndex);
 
-        g.setColour(juce::Colour(0xff33333a));
+        g.setColour(Theme::panelBackgroundAlt);
         g.fillRoundedRectangle(bounds.reduced(2).toFloat(), 4.0f);
 
         // Filmstrip: tile several evenly-spaced decoded frames across the clip's width rather
@@ -248,7 +250,13 @@ void FilmstripComponent::paint(juce::Graphics& g)
         g.setColour(juce::Colours::black);
         g.drawRect(outerFilmArea, kFilmBorderThicknessPx);
 
-        g.setColour(juce::Colours::white);
+        // A thin accent-coloured top edge on each clip block, like a track-head indicator, so
+        // the strip reads as a deliberate sequence of clips rather than a plain thumbnail row.
+        g.setColour(Theme::accentDim);
+        g.fillRect(bounds.reduced(2).withHeight(2));
+
+        g.setColour(Theme::textPrimary);
+        g.setFont(Theme::uiFont(11.0f));
         g.drawText(juce::File(info.filePath).getFileName(), bounds.reduced(6).removeFromBottom(16),
                    juce::Justification::centredLeft, true);
     }

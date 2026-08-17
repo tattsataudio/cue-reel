@@ -84,6 +84,19 @@ Artifacts land in `build/VidVST_artefacts/Debug/{Standalone,VST3,AU}/`.
 - `VideoFrameComponent` uses `juce::Image` + `g.drawImage()` (not OpenGL) in v1 — do not
   introduce `juce::OpenGLContext` without discussing the host-compatibility tradeoffs noted in
   the architecture plan (GL context lifecycle across host window reparenting is a real footgun).
+- The UI's typeface is Poppins, embedded as binary data (`Assets/Fonts/*.ttf` →
+  `juce_add_binary_data(VidVSTFonts ...)` in `CMakeLists.txt`) rather than assumed to be
+  installed on the host — never depend on a system font being present. Get it via
+  `Theme::uiFont()`/`Source/UI/Fonts.h`, never construct a raw `juce::Font`/`FontOptions`
+  directly. The one exception is `Theme::monoFont()` (system monospace, used only by
+  `TransportOverlay`'s LCD timecode) — Poppins isn't a tabular-figure typeface, so using it
+  there would make the digits jitter in width as they change during playback.
+- Toolbar icons (`Source/UI/Icons.h`) are hand-drawn `juce::Path` vector icons, not image
+  assets or an icon font — keep new icons in that style for consistency. If you change one and
+  can't visually verify it in a running app, render it offscreen to a PNG first (see git history
+  around the icon rework for the pattern: a temporary `juce::UnitTest` in `Tests/` that draws to
+  a `juce::Image` and writes it via `juce::PNGImageFormat`) rather than shipping unverified path
+  geometry — a previous pass shipped a broken speaker icon this way.
 
 ## Code style
 
