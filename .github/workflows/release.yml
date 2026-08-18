@@ -1,0 +1,86 @@
+name: Build and Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: macos-14 # Apple Silicon (arm64) - matches this project's arm64-only build
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Read version from CMakeLists.txt
+        id: version
+        run: |
+          VERSION=$(sed -nE 's/^project\([A-Za-z0-9_]+[[:space:]]+VERSION[[:space:]]+([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' CMakeLists.txt)
+          if [ -z "$VERSION" ]; then
+            echo "Could not find a 'project(... VERSION x.y.z ...)' line in CMakeLists.txt" >&2
+            exit 1
+          fi
+          echo "Found version: $VERSION"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Install build prerequisites
+        run: brew install nasm pkg-config ninja
+
+      # JUCE (git clone) and FFmpeg (built from source, ~10-30 min) are pinned by
+      # cmake/FetchJUCE.cmake and cmake/FetchFFmpeg.cmake, so it's safe to cache the whole
+      # build directory keyed on those files - unrelated source changes reuse this cache.
+      - name: Cache JUCE/FFmpeg build
+        uses: actions/cache@v4
+        with:
+          path: build
+          key: ${{ runner.os }}-build-${{ hashFiles('CMakeLists.txt', 'cmake/**') }}
+
+      - name: Configure
+        run: cmake --preset macos-arm64-release
+
+      - name: Build
+        run: cmake --build --preset macos-arm64-release --target CueReel_Standalone CueReel_VST3 CueReel_AU
+
+      - name: Package artifacts
+        id: package
+        run: |
+          set -euo pipefail
+          ARTEFACTS="build/CueReel_artefacts/Release"
+          OUT="$RUNNER_TEMP/artifacts"
+          mkdir -p "$OUT"
+
+          # ditto (not zip) preserves macOS bundle structure/extended attributes correctly.
+          ditto -c -k --keepParent "$ARTEFACTS/Standalone/Cue Reel.app" "$OUT/CueReel-Standalone-macOS.zip"
+          ditto -c -k --keepParent "$ARTEFACTS/VST3/Cue Reel.vst3" "$OUT/CueReel-VST3-macOS.zip"
+          ditto -c -k --keepParent "$ARTEFACTS/AU/Cue Reel.component" "$OUT/CueReel-AU-macOS.zip"
+
+          echo "dir=$OUT" >> "$GITHUB_OUTPUT"
+
+      - name: Remove existing release for this version, if any
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.version.outputs.tag }}"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $TAG already exists - deleting it before re-releasing."
+            gh release delete "$TAG" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag
+          fi
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.version.outputs.tag }}"
+          gh release create "$TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "${{ github.sha }}" \
+            --title "Cue Reel $TAG" \
+            --notes "Automated build of Cue Reel $TAG (macOS arm64, Standalone/VST3/AU)." \
+            "${{ steps.package.outputs.dir }}/CueReel-Standalone-macOS.zip" \
+            "${{ steps.package.outputs.dir }}/CueReel-VST3-macOS.zip" \
+            "${{ steps.package.outputs.dir }}/CueReel-AU-macOS.zip"
