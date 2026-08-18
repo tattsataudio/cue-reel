@@ -34,6 +34,21 @@ endif()
 # until the ExternalProject actually builds.
 file(MAKE_DIRECTORY ${FFMPEG_INSTALL_DIR}/include)
 
+# CMAKE_BUILD_PARALLEL_LEVEL is only set if the caller explicitly passed --parallel N to
+# `cmake --build` - left unset (the common case), `make -j${CMAKE_BUILD_PARALLEL_LEVEL}` below
+# would silently become `make -j` with NO limit, which oversubscribes constrained machines
+# (e.g. CI runners) badly enough to fail the build. Fall back to the actual detected core
+# count so it's still parallel, just not unbounded.
+if(CMAKE_BUILD_PARALLEL_LEVEL)
+    set(FFMPEG_BUILD_PARALLEL_LEVEL ${CMAKE_BUILD_PARALLEL_LEVEL})
+else()
+    include(ProcessorCount)
+    ProcessorCount(FFMPEG_BUILD_PARALLEL_LEVEL)
+    if(FFMPEG_BUILD_PARALLEL_LEVEL EQUAL 0)
+        set(FFMPEG_BUILD_PARALLEL_LEVEL 1)
+    endif()
+endif()
+
 ExternalProject_Add(ffmpeg_build
     GIT_REPOSITORY    https://github.com/FFmpeg/FFmpeg.git
     GIT_TAG           n7.1
@@ -55,7 +70,7 @@ ExternalProject_Add(ffmpeg_build
             --arch=${FFMPEG_ARCH}
             --extra-cflags=-mmacosx-version-min=${FFMPEG_DEPLOYMENT_TARGET}
             --extra-ldflags=-mmacosx-version-min=${FFMPEG_DEPLOYMENT_TARGET}
-    BUILD_COMMAND     make -j${CMAKE_BUILD_PARALLEL_LEVEL}
+    BUILD_COMMAND     make -j${FFMPEG_BUILD_PARALLEL_LEVEL}
     INSTALL_COMMAND   make install
     BUILD_BYPRODUCTS
         ${FFMPEG_INSTALL_DIR}/lib/libavformat.a

@@ -46,6 +46,19 @@ jobs:
       - name: Build
         run: cmake --build --preset macos-arm64-release --target CueReel_Standalone CueReel_VST3 CueReel_AU
 
+      # ExternalProject_Add (FFmpeg) only prints a generic wrapper error on failure - the real
+      # reason is in its own log files. Surface them here so a failure is diagnosable directly
+      # from the Actions log instead of needing to reproduce it.
+      - name: Show FFmpeg build logs on failure
+        if: failure()
+        run: |
+          shopt -s nullglob
+          for f in build/ffmpeg_build-prefix/src/ffmpeg_build-stamp/*.log; do
+            echo "::group::$f"
+            cat "$f"
+            echo "::endgroup::"
+          done
+
       - name: Package artifacts
         id: package
         run: |
