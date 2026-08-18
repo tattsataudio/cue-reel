@@ -2,7 +2,7 @@
 
 #include "ClipTimeline.h"
 
-namespace vidvst
+namespace cuereel
 {
 
 /** Thin wrapper that routes clip loading through a shared juce::UndoManager, so adding a clip
@@ -28,4 +28,4 @@ private:
     juce::UndoManager& undoManager;
 };
 
-} // namespace vidvst
+} // namespace cuereel

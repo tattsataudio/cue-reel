@@ -1,10 +1,10 @@
-#include "VidVSTLookAndFeel.h"
+#include "CueReelLookAndFeel.h"
 #include "Theme.h"
 
-namespace vidvst
+namespace cuereel
 {
 
-VidVSTLookAndFeel::VidVSTLookAndFeel()
+CueReelLookAndFeel::CueReelLookAndFeel()
 {
     setColourScheme(getDarkColourScheme());
 
@@ -35,7 +35,7 @@ VidVSTLookAndFeel::VidVSTLookAndFeel()
     setColour(juce::TooltipWindow::outlineColourId, Theme::strokeSubtle);
 }
 
-void VidVSTLookAndFeel::drawButtonBackground(juce::Graphics& g, juce::Button& button, const juce::Colour& backgroundColour,
+void CueReelLookAndFeel::drawButtonBackground(juce::Graphics& g, juce::Button& button, const juce::Colour& backgroundColour,
                                               bool shouldDrawButtonAsHighlighted, bool shouldDrawButtonAsDown)
 {
     auto bounds = button.getLocalBounds().toFloat().reduced(0.5f);
@@ -55,12 +55,12 @@ void VidVSTLookAndFeel::drawButtonBackground(juce::Graphics& g, juce::Button& bu
     g.drawRoundedRectangle(bounds, cornerSize, 1.0f);
 }
 
-juce::Font VidVSTLookAndFeel::getTextButtonFont(juce::TextButton&, int buttonHeight)
+juce::Font CueReelLookAndFeel::getTextButtonFont(juce::TextButton&, int buttonHeight)
 {
     return Theme::uiFont(juce::jmin(13.0f, static_cast<float>(buttonHeight) * 0.5f), true);
 }
 
-juce::Font VidVSTLookAndFeel::getPopupMenuFont()
+juce::Font CueReelLookAndFeel::getPopupMenuFont()
 {
     return Theme::uiFont(14.0f);
 }
@@ -70,7 +70,7 @@ juce::Font VidVSTLookAndFeel::getPopupMenuFont()
 // below (LookAndFeel_V4 only overrides the plain drawPopupMenuItem, not either WithOptions
 // variant), so overriding the plain ones here is enough - no need to duplicate for WithOptions.
 
-void VidVSTLookAndFeel::drawPopupMenuBackground(juce::Graphics& g, int width, int height)
+void CueReelLookAndFeel::drawPopupMenuBackground(juce::Graphics& g, int width, int height)
 {
     constexpr float cornerSize = 6.0f;
     auto bounds = juce::Rectangle<float>(0.0f, 0.0f, static_cast<float>(width), static_cast<float>(height)).reduced(0.5f);
@@ -82,12 +82,12 @@ void VidVSTLookAndFeel::drawPopupMenuBackground(juce::Graphics& g, int width, in
     g.drawRoundedRectangle(bounds, cornerSize, 1.0f);
 }
 
-int VidVSTLookAndFeel::getPopupMenuBorderSize()
+int CueReelLookAndFeel::getPopupMenuBorderSize()
 {
     return 6;
 }
 
-void VidVSTLookAndFeel::drawPopupMenuItem(juce::Graphics& g, const juce::Rectangle<int>& area, bool isSeparator,
+void CueReelLookAndFeel::drawPopupMenuItem(juce::Graphics& g, const juce::Rectangle<int>& area, bool isSeparator,
                                            bool isActive, bool isHighlighted, bool isTicked, bool hasSubMenu,
                                            const juce::String& text, const juce::String& shortcutKeyText,
                                            const juce::Drawable* icon, const juce::Colour* textColourToUse)
@@ -167,4 +167,4 @@ void VidVSTLookAndFeel::drawPopupMenuItem(juce::Graphics& g, const juce::Rectang
     }
 }
 
-} // namespace vidvst
+} // namespace cuereel

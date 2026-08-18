@@ -4,7 +4,7 @@
 #include <cmath>
 #include <limits>
 
-namespace vidvst
+namespace cuereel
 {
 
 FilmstripComponent::FilmstripComponent(ClipTimeline& timelineIn, ThumbnailGenerator& thumbnailGeneratorIn)
@@ -262,4 +262,4 @@ void FilmstripComponent::paint(juce::Graphics& g)
     }
 }
 
-} // namespace vidvst
+} // namespace cuereel

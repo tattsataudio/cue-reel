@@ -1,7 +1,7 @@
 #include "ClipTimeline.h"
 #include <limits>
 
-namespace vidvst
+namespace cuereel
 {
 
 const juce::Identifier ClipTimeline::ID_TIMELINE("CLIP_TIMELINE");
@@ -41,13 +41,18 @@ ClipTimeline::ClipInfo ClipTimeline::getClip(int index) const
 void ClipTimeline::addClip(const juce::File& file, double sourceDurationSeconds, double frameRateFps,
                             juce::UndoManager* undoManager)
 {
+    // Only one video is ever loaded at a time - selecting a new one replaces it rather than
+    // appending, so this always leaves state with exactly one child.
+    while (state.getNumChildren() > 0)
+        state.removeChild(state.getNumChildren() - 1, undoManager);
+
     juce::ValueTree clip(ID_CLIP);
     clip.setProperty(PROP_FILE_PATH, file.getFullPathName(), undoManager);
     clip.setProperty(PROP_SOURCE_DURATION, sourceDurationSeconds, undoManager);
     clip.setProperty(PROP_IN_POINT, 0.0, undoManager);
     clip.setProperty(PROP_OUT_POINT, sourceDurationSeconds, undoManager);
     clip.setProperty(PROP_FRAME_RATE, frameRateFps, undoManager);
-    clip.setProperty(PROP_TIMELINE_START, getTotalDuration(), undoManager);
+    clip.setProperty(PROP_TIMELINE_START, 0.0, undoManager);
     state.appendChild(clip, undoManager);
 }
 
@@ -146,4 +151,4 @@ void ClipTimeline::replaceState(const juce::ValueTree& newState)
         state = newState;
 }
 
-} // namespace vidvst
+} // namespace cuereel

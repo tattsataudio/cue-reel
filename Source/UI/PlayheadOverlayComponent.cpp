@@ -2,7 +2,7 @@
 #include "Theme.h"
 #include <cmath>
 
-namespace vidvst
+namespace cuereel
 {
 
 PlayheadOverlayComponent::PlayheadOverlayComponent(VideoEngine& engineIn) : engine(engineIn)
@@ -52,4 +52,4 @@ void PlayheadOverlayComponent::paint(juce::Graphics& g)
     g.fillPath(handle);
 }
 
-} // namespace vidvst
+} // namespace cuereel

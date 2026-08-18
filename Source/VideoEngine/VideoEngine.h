@@ -7,7 +7,7 @@
 #include <atomic>
 #include <memory>
 
-namespace vidvst
+namespace cuereel
 {
 
 /** Owns the background decode thread and a small pool of VideoDecoders (current clip +
@@ -127,4 +127,4 @@ private:
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(VideoEngine)
 };
 
-} // namespace vidvst
+} // namespace cuereel

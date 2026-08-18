@@ -1,6 +1,6 @@
 #include "Icons.h"
 
-namespace vidvst::Icons
+namespace cuereel::Icons
 {
 
 void drawClock(juce::Graphics& g, juce::Rectangle<float> bounds, juce::Colour colour, bool /*toggledOn*/)
@@ -76,4 +76,4 @@ void drawSpeaker(juce::Graphics& g, juce::Rectangle<float> bounds, juce::Colour 
     }
 }
 
-} // namespace vidvst::Icons
+} // namespace cuereel::Icons

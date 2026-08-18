@@ -2,20 +2,20 @@
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
-namespace vidvst
+namespace cuereel
 {
 
 /** The plugin's single shared LookAndFeel: a dark, flat, "rack unit" chrome (see Theme.h for
     the palette) instead of JUCE's default light LookAndFeel_V4 styling. Set once on
-    VidVSTAudioProcessorEditor and left in place for the lifetime of the editor - every
+    CueReelAudioProcessorEditor and left in place for the lifetime of the editor - every
     juce::Component drawn through the standard paint machinery (TextButton, PopupMenu,
     Viewport's scrollbars, ...) picks it up automatically via getLookAndFeel(). Components that
     paint themselves directly (VideoFrameComponent, FilmstripComponent, TimeRulerComponent, ...)
     don't go through this class - they read Theme.h's colours directly instead. */
-class VidVSTLookAndFeel final : public juce::LookAndFeel_V4
+class CueReelLookAndFeel final : public juce::LookAndFeel_V4
 {
 public:
-    VidVSTLookAndFeel();
+    CueReelLookAndFeel();
 
     void drawButtonBackground(juce::Graphics&, juce::Button&, const juce::Colour& backgroundColour,
                                bool shouldDrawButtonAsHighlighted, bool shouldDrawButtonAsDown) override;
@@ -36,7 +36,7 @@ public:
                             const juce::Colour* textColourToUse) override;
     int getPopupMenuBorderSize() override;
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(VidVSTLookAndFeel)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(CueReelLookAndFeel)
 };
 
-} // namespace vidvst
+} // namespace cuereel

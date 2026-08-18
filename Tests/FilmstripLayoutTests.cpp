@@ -1,12 +1,12 @@
 #include "UI/FilmstripLayout.h"
 #include <juce_core/juce_core.h>
 
-using namespace vidvst;
+using namespace cuereel;
 
 class FilmstripLayoutTests final : public juce::UnitTest
 {
 public:
-    FilmstripLayoutTests() : juce::UnitTest("FilmstripLayout", "vidvst") {}
+    FilmstripLayoutTests() : juce::UnitTest("FilmstripLayout", "cuereel") {}
 
     void runTest() override
     {

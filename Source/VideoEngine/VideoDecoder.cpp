@@ -11,7 +11,7 @@ extern "C"
 #include <libavutil/channel_layout.h>
 }
 
-namespace vidvst
+namespace cuereel
 {
 
 VideoDecoder::VideoDecoder()
@@ -349,4 +349,4 @@ bool VideoDecoder::decodeNextAudioChunk(std::vector<float>& outInterleaved, int 
     }
 }
 
-} // namespace vidvst
+} // namespace cuereel

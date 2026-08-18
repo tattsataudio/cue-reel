@@ -1,13 +1,16 @@
-# VidVST — CLAUDE.md
+# Cue Reel — CLAUDE.md
 
 ## What this project is
 
 A macOS VST3/AU/Standalone plugin (JUCE + FFmpeg) by Tattsat Audio that displays the video frame
 at the DAW's current playhead position and emits the video's audio track as plugin audio output.
-Secondary feature: multiple video files can be queued back-to-back via "Add Clip..." on a
-toggleable filmstrip panel (accessed via a top-right button on the default player view) that
-shows a read-only, auto-scrolling view of the sequence and the current playhead position. There
-is no interactive editing (no trim/move/reorder/delete) - clips always play in the order added.
+There is only ever one video loaded at a time - selecting a new one (via the centre "Select
+Video" button, or "Change Video" on the toggleable TIMELINE panel once one is already loaded)
+replaces it. The plugin window auto-resizes to the loaded video's aspect ratio, and the video's
+file path is watermarked along the bottom edge of the frame. The TIMELINE panel (toggled via a
+top-right button on the default player view) shows a read-only scrubber/playhead view of the
+loaded video - there is no interactive editing (no trim/move/reorder/delete), and no concept of
+multiple clips or a queue.
 
 ## License
 
@@ -43,7 +46,7 @@ touch `FrameCache` or `VideoEngine`, re-read this section before changing anythi
 |---|---|---|
 | Audio thread (`processBlock`) | Read host position → atomic store target position; pull from audio ring buffer or output silence on miss | malloc, locks, FFmpeg calls, GUI calls |
 | Decode thread (`VideoEngine`'s internal thread) | Poll target position; seek/decode via FFmpeg; write audio ring buffer + video double-buffer; read a locked `ClipTimeline` snapshot (low frequency) | touching JUCE GUI components directly |
-| Message thread (UI) | Paint latest video frame (lock-free atomic index read); handle Edit button / `FilmstripPanel` input (Add Clip, zoom, auto-scroll); mutate `ClipTimeline` via `addClip` only (locked, low frequency) | any FFmpeg decode call; blocking on the decode thread |
+| Message thread (UI) | Paint latest video frame (lock-free atomic index read); handle TIMELINE toggle / `FilmstripPanel` input (Select/Change Video, zoom, auto-scroll); mutate `ClipTimeline` via `addClip` only (locked, low frequency) | any FFmpeg decode call; blocking on the decode thread |
 | Thumbnail worker thread (`ThumbnailGenerator`'s internal thread) | Dequeue thumbnail requests (clip file + timestamp) from the message thread; seek/decode via its own dedicated `VideoDecoder` instance; publish decoded images back to the message thread via `juce::MessageManager::callAsync` | touching JUCE Components directly; sharing a `VideoDecoder` instance or open file handle with `VideoEngine`'s decode thread; blocking the message thread |
 
 Do not add new threads without updating this table. See `Source/VideoEngine/` for the full design.
@@ -60,7 +63,7 @@ cmake --preset macos-arm64-debug
 cmake --build --preset macos-arm64-debug
 ```
 
-Artifacts land in `build/VidVST_artefacts/Debug/{Standalone,VST3,AU}/`.
+Artifacts land in `build/CueReel_artefacts/Debug/{Standalone,VST3,AU}/`.
 
 ## Testing approach
 
@@ -70,7 +73,7 @@ Artifacts land in `build/VidVST_artefacts/Debug/{Standalone,VST3,AU}/`.
   timing isn't practically unit-testable); changes to `VideoEngine`/`FrameCache`/`processBlock`
   require **manual** verification in the Standalone app and at least one real host (Reaper
   recommended for fast rescans). See the checklist in [README.md](README.md).
-- Run `auval -v aumu Ttst Vvst` after any AU-affecting change.
+- Run `auval -v aumu Ttst Cure` after any AU-affecting change.
 
 ## JUCE Component / painting conventions
 
@@ -85,7 +88,7 @@ Artifacts land in `build/VidVST_artefacts/Debug/{Standalone,VST3,AU}/`.
   introduce `juce::OpenGLContext` without discussing the host-compatibility tradeoffs noted in
   the architecture plan (GL context lifecycle across host window reparenting is a real footgun).
 - The UI's typeface is Poppins, embedded as binary data (`Assets/Fonts/*.ttf` →
-  `juce_add_binary_data(VidVSTFonts ...)` in `CMakeLists.txt`) rather than assumed to be
+  `juce_add_binary_data(CueReelFonts ...)` in `CMakeLists.txt`) rather than assumed to be
   installed on the host — never depend on a system font being present. Get it via
   `Theme::uiFont()`/`Source/UI/Fonts.h`, never construct a raw `juce::Font`/`FontOptions`
   directly. The one exception is `Theme::monoFont()` (system monospace, used only by

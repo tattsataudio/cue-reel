@@ -4,7 +4,7 @@
 #include "DecodedFrame.h"
 #include <atomic>
 
-namespace vidvst
+namespace cuereel
 {
 
 /** Bridges the decode thread to the audio thread (decoded audio samples) and the message
@@ -69,4 +69,4 @@ private:
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(FrameCache)
 };
 
-} // namespace vidvst
+} // namespace cuereel

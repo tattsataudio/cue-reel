@@ -5,7 +5,7 @@
 #include <iterator>
 #include <vector>
 
-namespace vidvst
+namespace cuereel
 {
 
 /** Pure layout/conversion math for FilmstripComponent's horizontal filmstrip. No JUCE
@@ -71,4 +71,4 @@ struct FilmstripLayout
     }
 };
 
-} // namespace vidvst
+} // namespace cuereel

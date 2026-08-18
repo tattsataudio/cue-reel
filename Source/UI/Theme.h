@@ -3,7 +3,7 @@
 #include <juce_graphics/juce_graphics.h>
 #include "Fonts.h"
 
-namespace vidvst::Theme
+namespace cuereel::Theme
 {
 
 // Core surfaces - darkest to lightest, matching the "dark chrome" look of most rack-style
@@ -47,4 +47,4 @@ inline juce::Font monoFont(float height, bool bold = false)
                                          bold ? juce::Font::bold : juce::Font::plain));
 }
 
-} // namespace vidvst::Theme
+} // namespace cuereel::Theme

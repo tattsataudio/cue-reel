@@ -1,6 +1,6 @@
 #include "FrameCache.h"
 
-namespace vidvst
+namespace cuereel
 {
 
 FrameCache::FrameCache(int ringCapacityInInterleavedSamples)
@@ -120,4 +120,4 @@ VideoFramePayload FrameCache::getLatestVideoFrame() const
     return latestVideoFrame;
 }
 
-} // namespace vidvst
+} // namespace cuereel

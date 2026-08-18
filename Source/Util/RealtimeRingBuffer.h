@@ -4,7 +4,7 @@
 #include <vector>
 #include <atomic>
 
-namespace vidvst
+namespace cuereel
 {
 
 /** A single-producer/single-consumer lock-free ring buffer of interleaved float samples.
@@ -64,4 +64,4 @@ private:
     std::vector<float> buffer;
 };
 
-} // namespace vidvst
+} // namespace cuereel

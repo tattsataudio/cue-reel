@@ -15,7 +15,7 @@ struct AVFrame;
 struct AVPacket;
 }
 
-namespace vidvst
+namespace cuereel
 {
 
 /** RAII wrapper around one FFmpeg AVFormatContext for a single media file, owning at most
@@ -100,4 +100,4 @@ private:
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(VideoDecoder)
 };
 
-} // namespace vidvst
+} // namespace cuereel

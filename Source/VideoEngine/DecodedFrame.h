@@ -2,7 +2,7 @@
 
 #include <juce_graphics/juce_graphics.h>
 
-namespace vidvst
+namespace cuereel
 {
 
 /** A single decoded, presentation-ready video frame. Written by the decode thread,
@@ -15,4 +15,4 @@ struct VideoFramePayload
     bool isValid() const { return image.isValid(); }
 };
 
-} // namespace vidvst
+} // namespace cuereel

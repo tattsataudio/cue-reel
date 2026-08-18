@@ -2,16 +2,17 @@
 
 #include <juce_data_structures/juce_data_structures.h>
 
-namespace vidvst
+namespace cuereel
 {
 
-/** ValueTree-backed list of video clips on a single timeline track. There is no interactive
-    editing (trim/move/reorder/delete) - the only mutation is addClip, which always appends a
-    clip immediately after the current rightmost one, so the arrangement is always strictly
-    sequential/back-to-back in both list order and timelineStartSeconds. This is the single
-    source of truth for the plugin's persisted state (see PluginProcessor::getStateInformation)
-    and the only class that understands the mapping between "global timeline seconds" and
-    "(clip index, seconds within that clip)".
+/** ValueTree-backed holder of the single loaded video. There is no interactive editing
+    (trim/move/reorder/delete) - the only mutation is addClip, which replaces whatever video is
+    currently loaded (there is never more than one). This is the single source of truth for the
+    plugin's persisted state (see PluginProcessor::getStateInformation) and the only class that
+    understands the mapping between "global timeline seconds" and "seconds within the loaded
+    video". Internally still modelled as a (max one-element) list of clips - see getNumClips/
+    getClip - since VideoEngine's decode-thread mapping code (globalTimeToClip etc.) is written
+    against that shape; there is no user-facing concept of multiple clips.
 
     Pure logic, no FFmpeg/decode dependency, so it is fully unit-testable (see Tests/).
     Not real-time safe to mutate (uses juce::ValueTree, which allocates) — only ever
@@ -45,11 +46,10 @@ public:
     int getNumClips() const;
     ClipInfo getClip(int index) const;
 
-    /** Appends a clip to the list, placed immediately after the current rightmost clip (i.e.
-        getTotalDuration()), so adding clips one after another always produces a strictly
-        sequential, back-to-back arrangement. sourceDurationSeconds must be supplied by the
-        caller (typically probed via VideoEngine/VideoDecoder before calling this) since
-        ClipTimeline itself never touches FFmpeg. The clip is added untrimmed (in = 0, out =
+    /** Replaces whatever video is currently loaded with the given file - there is only ever
+        one video loaded at a time. sourceDurationSeconds must be supplied by the caller
+        (typically probed via VideoEngine/VideoDecoder before calling this) since ClipTimeline
+        itself never touches FFmpeg. The video is loaded untrimmed (in = 0, out =
         sourceDurationSeconds). */
     void addClip(const juce::File& file, double sourceDurationSeconds, double frameRateFps = 0.0,
                  juce::UndoManager* undoManager = nullptr);
@@ -98,4 +98,4 @@ private:
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ClipTimeline)
 };
 
-} // namespace vidvst
+} // namespace cuereel

@@ -5,7 +5,7 @@
  Everyone is permitted to copy and distribute verbatim copies
  of this license document, but changing it is not allowed.
 
-VidVST is licensed under the GNU General Public License, version 3
+Cue Reel is licensed under the GNU General Public License, version 3
 ("GPLv3"), because it links against JUCE under JUCE's GPL tier and
 against FFmpeg built with --enable-gpl --enable-nonfree. The full
 license text is available at:

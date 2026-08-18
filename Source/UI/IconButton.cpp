@@ -1,7 +1,7 @@
 #include "IconButton.h"
 #include "Theme.h"
 
-namespace vidvst
+namespace cuereel
 {
 
 IconButton::IconButton(const juce::String& name, IconPainter iconPainterIn, juce::Colour activeFillColourIn)
@@ -32,4 +32,4 @@ void IconButton::paintButton(juce::Graphics& g, bool shouldDrawButtonAsHighlight
         iconPainter(g, bounds.reduced(5.0f), iconColour, getToggleState());
 }
 
-} // namespace vidvst
+} // namespace cuereel

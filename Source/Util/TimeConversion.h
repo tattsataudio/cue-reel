@@ -2,7 +2,7 @@
 
 #include <juce_audio_basics/juce_audio_basics.h>
 
-namespace vidvst
+namespace cuereel
 {
 
 inline double samplesToSeconds(juce::int64 samples, double sampleRate)
@@ -15,4 +15,4 @@ inline juce::int64 secondsToSamples(double seconds, double sampleRate)
     return static_cast<juce::int64>(seconds * sampleRate);
 }
 
-} // namespace vidvst
+} // namespace cuereel

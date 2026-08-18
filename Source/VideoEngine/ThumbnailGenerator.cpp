@@ -1,11 +1,11 @@
 #include "ThumbnailGenerator.h"
 #include <cmath>
 
-namespace vidvst
+namespace cuereel
 {
 
 ThumbnailGenerator::ThumbnailGenerator()
-    : juce::Thread("VidVST Thumbnail Thread"),
+    : juce::Thread("Cue Reel Thumbnail Thread"),
       workAvailable(false)
 {
     startThread(juce::Thread::Priority::low);
@@ -121,4 +121,4 @@ void ThumbnailGenerator::run()
     }
 }
 
-} // namespace vidvst
+} // namespace cuereel

@@ -2,7 +2,7 @@
 #include "Theme.h"
 #include <cmath>
 
-namespace vidvst
+namespace cuereel
 {
 
 FilmstripPanel::FilmstripPanel(ClipTimeline& timelineIn, EditCommands& editCommandsIn, VideoEngine& engineIn)
@@ -13,19 +13,8 @@ FilmstripPanel::FilmstripPanel(ClipTimeline& timelineIn, EditCommands& editComma
     timeline.getState().addListener(this);
 
     addAndMakeVisible(addClipButton);
-    addClipButton.onClick = [this]
-    {
-        fileChooser = std::make_unique<juce::FileChooser>("Add video clip...", juce::File(),
-                                                            "*.mp4;*.mov;*.mkv;*.avi;*.m4v");
-        constexpr auto flags = juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles;
-
-        fileChooser->launchAsync(flags, [this](const juce::FileChooser& chooser)
-        {
-            auto file = chooser.getResult();
-            if (file.existsAsFile())
-                addClipFromFile(file);
-        });
-    };
+    addClipButton.onClick = [this] { showAddClipChooser(); };
+    updateAddClipButtonText();
 
     addAndMakeVisible(zoomOutButton);
     zoomOutButton.onClick = [this] { zoomOut(); };
@@ -46,6 +35,25 @@ FilmstripPanel::~FilmstripPanel()
 {
     stopTimer();
     timeline.getState().removeListener(this);
+}
+
+void FilmstripPanel::showAddClipChooser()
+{
+    fileChooser = std::make_unique<juce::FileChooser>("Select video...", juce::File(),
+                                                        "*.mp4;*.mov;*.mkv;*.avi;*.m4v");
+    constexpr auto flags = juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles;
+
+    fileChooser->launchAsync(flags, [this](const juce::FileChooser& chooser)
+    {
+        auto file = chooser.getResult();
+        if (file.existsAsFile())
+            addClipFromFile(file);
+    });
+}
+
+void FilmstripPanel::updateAddClipButtonText()
+{
+    addClipButton.setButtonText(timeline.getNumClips() == 0 ? "Select Video" : "Change Video");
 }
 
 void FilmstripPanel::addClipFromFile(const juce::File& file)
@@ -122,7 +130,7 @@ void FilmstripPanel::resized()
 {
     auto bounds = getLocalBounds();
     auto topBar = bounds.removeFromTop(kTopBarHeightPx);
-    addClipButton.setBounds(topBar.removeFromLeft(100).reduced(5));
+    addClipButton.setBounds(topBar.removeFromLeft(110).reduced(5));
     zoomInButton.setBounds(topBar.removeFromRight(32).reduced(5));
     zoomOutButton.setBounds(topBar.removeFromRight(32).reduced(5));
 
@@ -142,4 +150,4 @@ void FilmstripPanel::paint(juce::Graphics& g)
                static_cast<float>(topBar.getBottom()) - 0.5f);
 }
 
-} // namespace vidvst
+} // namespace cuereel

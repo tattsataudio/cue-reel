@@ -1,7 +1,7 @@
 #include "TransportOverlay.h"
 #include "Theme.h"
 
-namespace vidvst
+namespace cuereel
 {
 
 TransportOverlay::TransportOverlay()
@@ -53,4 +53,4 @@ void TransportOverlay::paint(juce::Graphics& g)
     g.drawText(text, getLocalBounds(), juce::Justification::centred);
 }
 
-} // namespace vidvst
+} // namespace cuereel

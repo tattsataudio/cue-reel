@@ -3,25 +3,25 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "PluginProcessor.h"
 #include "../UI/PlayerView.h"
-#include "../UI/VidVSTLookAndFeel.h"
+#include "../UI/CueReelLookAndFeel.h"
 
-namespace vidvst
+namespace cuereel
 {
 
-class VidVSTAudioProcessorEditor final : public juce::AudioProcessorEditor
+class CueReelAudioProcessorEditor final : public juce::AudioProcessorEditor
 {
 public:
-    explicit VidVSTAudioProcessorEditor(VidVSTAudioProcessor&);
-    ~VidVSTAudioProcessorEditor() override;
+    explicit CueReelAudioProcessorEditor(CueReelAudioProcessor&);
+    ~CueReelAudioProcessorEditor() override;
 
     void paint(juce::Graphics&) override;
     void resized() override;
 
 private:
-    VidVSTLookAndFeel lookAndFeel;
+    CueReelLookAndFeel lookAndFeel;
     PlayerView playerView;
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(VidVSTAudioProcessorEditor)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(CueReelAudioProcessorEditor)
 };
 
-} // namespace vidvst
+} // namespace cuereel

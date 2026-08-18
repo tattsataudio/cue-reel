@@ -6,7 +6,7 @@
 #include <functional>
 #include <optional>
 
-namespace vidvst
+namespace cuereel
 {
 
 /** Dedicated background worker that decodes small "at rest" preview thumbnails for the
@@ -79,4 +79,4 @@ private:
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ThumbnailGenerator)
 };
 
-} // namespace vidvst
+} // namespace cuereel

@@ -1,6 +1,6 @@
 #include "DisplaySettings.h"
 
-namespace vidvst
+namespace cuereel
 {
 
 const juce::Identifier DisplaySettings::ID_DISPLAY_SETTINGS("DISPLAY_SETTINGS");
@@ -53,4 +53,4 @@ void DisplaySettings::replaceState(const juce::ValueTree& newState)
         state = newState;
 }
 
-} // namespace vidvst
+} // namespace cuereel

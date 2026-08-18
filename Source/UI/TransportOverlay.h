@@ -3,7 +3,7 @@
 #include <juce_gui_basics/juce_gui_basics.h>
 #include <functional>
 
-namespace vidvst
+namespace cuereel
 {
 
 /** Small overlay showing the current timeline position as a timestamp plus a frame number
@@ -27,4 +27,4 @@ private:
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(TransportOverlay)
 };
 
-} // namespace vidvst
+} // namespace cuereel

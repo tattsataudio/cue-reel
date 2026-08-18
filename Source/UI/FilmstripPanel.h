@@ -9,7 +9,7 @@
 #include "../VideoEngine/VideoEngine.h"
 #include "../VideoEngine/ThumbnailGenerator.h"
 
-namespace vidvst
+namespace cuereel
 {
 
 /** The bottom filmstrip panel, toggled in/out of view by PlayerView's Edit button (it does not
@@ -19,10 +19,11 @@ namespace vidvst
     strip showing where playback currently is - the ruler, strip, and overlay are stacked inside
     a single horizontally-scrolling Viewport so all three scroll in sync, and that Viewport
     auto-scrolls to follow the playhead as it moves past the currently visible edge. Also has
-    zoom in/out buttons and an "Add Clip..." button that opens a juce::FileChooser to append a
-    new clip - the only mutation this panel (or anything else) makes to ClipTimeline; there is
-    no trim/move/reorder/delete. Owns the ThumbnailGenerator used for the strip's preview
-    thumbnails.
+    zoom in/out buttons and a button ("Select Video"/"Change Video" - see updateAddClipButtonText)
+    that opens a juce::FileChooser and loads the chosen file, replacing whatever video is
+    currently loaded - the only mutation this panel (or anything else) makes to ClipTimeline;
+    there is only ever one video loaded, and no trim/move/reorder/delete. Owns the
+    ThumbnailGenerator used for the strip's preview thumbnails.
 */
 class FilmstripPanel final : public juce::Component,
                               private juce::ValueTree::Listener,
@@ -35,6 +36,11 @@ public:
     void resized() override;
     void paint(juce::Graphics&) override;
 
+    /** Opens the juce::FileChooser and loads the chosen file, replacing the currently loaded
+        video (if any). Public so PlayerView's centre-screen button (shown when no video is
+        loaded) can trigger the same flow as this panel's own button. */
+    void showAddClipChooser();
+
     static constexpr int kTopBarHeightPx = 36;
     static constexpr int kStripHeight = 96;
     // Total height PlayerView should reserve at the bottom of its bounds when this panel is
@@ -45,6 +51,10 @@ private:
     void addClipFromFile(const juce::File& file);
     void zoomIn();
     void zoomOut();
+
+    /** "Select Video" when nothing is loaded yet, "Change Video" once a video is loaded (since
+        loading again replaces it, not adds to it). */
+    void updateAddClipButtonText();
 
     /** The strip content's width is driven by total (trimmed) duration at the current zoom
         (pixelsPerSecond), plus a trailing buffer so there's always room to scroll past the
@@ -58,7 +68,12 @@ private:
 
     // juce::ValueTree::Listener - addClip is the only mutation possible, so a new child is the
     // only structural change this panel ever needs to react to.
-    void valueTreeChildAdded(juce::ValueTree&, juce::ValueTree&) override { updateStripLayout(); clipStrip.rebuildFromModel(); }
+    void valueTreeChildAdded(juce::ValueTree&, juce::ValueTree&) override
+    {
+        updateStripLayout();
+        clipStrip.rebuildFromModel();
+        updateAddClipButtonText();
+    }
 
     ClipTimeline& timeline;
     EditCommands& editCommands;
@@ -66,7 +81,7 @@ private:
 
     ThumbnailGenerator thumbnailGenerator;
 
-    juce::TextButton addClipButton { "Add Clip..." };
+    juce::TextButton addClipButton { "Select Video" };
     juce::TextButton zoomInButton { "+" };
     juce::TextButton zoomOutButton { juce::CharPointer_UTF8("\xe2\x88\x92") }; // minus sign
 
@@ -98,4 +113,4 @@ private:
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(FilmstripPanel)
 };
 
-} // namespace vidvst
+} // namespace cuereel

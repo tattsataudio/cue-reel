@@ -1,11 +1,11 @@
 #include "VideoEngine.h"
 #include <cmath>
 
-namespace vidvst
+namespace cuereel
 {
 
 VideoEngine::VideoEngine(ClipTimeline& timelineIn)
-    : juce::Thread("VidVST Decode Thread"), timeline(timelineIn)
+    : juce::Thread("Cue Reel Decode Thread"), timeline(timelineIn)
 {
 }
 
@@ -344,4 +344,4 @@ void VideoEngine::run()
     }
 }
 
-} // namespace vidvst
+} // namespace cuereel

@@ -2,7 +2,7 @@
 
 #include <juce_graphics/juce_graphics.h>
 
-namespace vidvst::Icons
+namespace cuereel::Icons
 {
 
 /** Hand-drawn vector icons (juce::Path, not raster/SVG assets or an icon font) for toolbar
@@ -15,4 +15,4 @@ namespace vidvst::Icons
 void drawClock(juce::Graphics& g, juce::Rectangle<float> bounds, juce::Colour colour, bool toggledOn);
 void drawSpeaker(juce::Graphics& g, juce::Rectangle<float> bounds, juce::Colour colour, bool muted);
 
-} // namespace vidvst::Icons
+} // namespace cuereel::Icons

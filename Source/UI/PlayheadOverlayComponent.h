@@ -3,7 +3,7 @@
 #include <juce_gui_basics/juce_gui_basics.h>
 #include "../VideoEngine/VideoEngine.h"
 
-namespace vidvst
+namespace cuereel
 {
 
 /** Thin transparent overlay drawn on top of the ruler + clip strip, inside the same
@@ -37,4 +37,4 @@ private:
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PlayheadOverlayComponent)
 };
 
-} // namespace vidvst
+} // namespace cuereel

@@ -2,35 +2,35 @@
 #include "PluginEditor.h"
 #include "../Util/TimeConversion.h"
 
-namespace vidvst
+namespace cuereel
 {
 
-VidVSTAudioProcessor::VidVSTAudioProcessor()
+CueReelAudioProcessor::CueReelAudioProcessor()
     : AudioProcessor(BusesProperties().withOutput("Output", juce::AudioChannelSet::stereo(), true)),
       editCommands(clipTimeline, undoManager),
       videoEngine(clipTimeline)
 {
 }
 
-VidVSTAudioProcessor::~VidVSTAudioProcessor() = default;
+CueReelAudioProcessor::~CueReelAudioProcessor() = default;
 
-void VidVSTAudioProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)
+void CueReelAudioProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)
 {
     videoEngine.prepareToPlay(sampleRate, samplesPerBlock, getTotalNumOutputChannels());
 }
 
-void VidVSTAudioProcessor::releaseResources()
+void CueReelAudioProcessor::releaseResources()
 {
     videoEngine.releaseResources();
 }
 
-bool VidVSTAudioProcessor::isBusesLayoutSupported(const BusesLayout& layouts) const
+bool CueReelAudioProcessor::isBusesLayoutSupported(const BusesLayout& layouts) const
 {
     return layouts.getMainOutputChannelSet() == juce::AudioChannelSet::stereo()
         || layouts.getMainOutputChannelSet() == juce::AudioChannelSet::mono();
 }
 
-void VidVSTAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
+void CueReelAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
 {
     juce::ScopedNoDenormals noDenormals;
 
@@ -54,14 +54,14 @@ void VidVSTAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::
         buffer.clear();
 }
 
-juce::AudioProcessorEditor* VidVSTAudioProcessor::createEditor()
+juce::AudioProcessorEditor* CueReelAudioProcessor::createEditor()
 {
-    return new VidVSTAudioProcessorEditor(*this);
+    return new CueReelAudioProcessorEditor(*this);
 }
 
-void VidVSTAudioProcessor::getStateInformation(juce::MemoryBlock& destData)
+void CueReelAudioProcessor::getStateInformation(juce::MemoryBlock& destData)
 {
-    juce::ValueTree root("VIDVST_STATE");
+    juce::ValueTree root("CUEREEL_STATE");
     root.appendChild(clipTimeline.getState().createCopy(), nullptr);
     root.appendChild(displaySettings.getState().createCopy(), nullptr);
 
@@ -69,7 +69,7 @@ void VidVSTAudioProcessor::getStateInformation(juce::MemoryBlock& destData)
         copyXmlToBinary(*xml, destData);
 }
 
-void VidVSTAudioProcessor::setStateInformation(const void* data, int sizeInBytes)
+void CueReelAudioProcessor::setStateInformation(const void* data, int sizeInBytes)
 {
     if (auto xml = getXmlFromBinary(data, sizeInBytes))
     {
@@ -90,9 +90,9 @@ void VidVSTAudioProcessor::setStateInformation(const void* data, int sizeInBytes
     }
 }
 
-} // namespace vidvst
+} // namespace cuereel
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
-    return new vidvst::VidVSTAudioProcessor();
+    return new cuereel::CueReelAudioProcessor();
 }

@@ -2,7 +2,7 @@
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
-namespace vidvst
+namespace cuereel
 {
 
 /** Paints a time ruler (tick marks + mm:ss/seconds labels) above the FilmstripComponent
@@ -34,4 +34,4 @@ private:
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(TimeRulerComponent)
 };
 
-} // namespace vidvst
+} // namespace cuereel

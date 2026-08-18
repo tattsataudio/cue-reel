@@ -1,7 +1,7 @@
 #include "PlayerView.h"
 #include <cmath>
 
-namespace vidvst
+namespace cuereel
 {
 
 namespace
@@ -14,11 +14,18 @@ namespace
 
 PlayerView::PlayerView(VideoEngine& engineIn, ClipTimeline& timelineIn, EditCommands& editCommandsIn,
                         DisplaySettings& displaySettingsIn)
-    : engine(engineIn), displaySettings(displaySettingsIn),
-      videoFrame(engineIn),
+    : engine(engineIn), displaySettings(displaySettingsIn), timeline(timelineIn),
+      videoFrame(engineIn, timelineIn),
       filmstripPanel(timelineIn, editCommandsIn, engineIn)
 {
+    timeline.getState().addListener(this);
+
     addAndMakeVisible(videoFrame);
+    videoFrame.onVideoSizeKnown = [this](int width, int height)
+    {
+        if (onVideoAspectRatioChanged)
+            onVideoAspectRatioChanged(width, height);
+    };
     addAndMakeVisible(transportOverlay);
     addChildComponent(filmstripPanel); // hidden until Timeline is toggled on
 
@@ -45,6 +52,20 @@ PlayerView::PlayerView(VideoEngine& engineIn, ClipTimeline& timelineIn, EditComm
 
     addAndMakeVisible(timelineButton);
     timelineButton.onClick = [this] { toggleFilmstrip(); };
+
+    addChildComponent(addClipButton);
+    addClipButton.onClick = [this] { filmstripPanel.showAddClipChooser(); };
+    updateAddClipButtonVisibility();
+}
+
+PlayerView::~PlayerView()
+{
+    timeline.getState().removeListener(this);
+}
+
+void PlayerView::updateAddClipButtonVisibility()
+{
+    addClipButton.setVisible(timeline.getNumClips() == 0);
 }
 
 void PlayerView::toggleFilmstrip()
@@ -75,11 +96,11 @@ void PlayerView::showFrameRateMenu()
     juce::PopupMenu menu;
 
     // PopupMenu's window is a top-level desktop window, not a child of this component, so it
-    // does NOT inherit VidVSTLookAndFeel through the normal Component parent-chain lookup the
+    // does NOT inherit CueReelLookAndFeel through the normal Component parent-chain lookup the
     // way our buttons do - it falls back to JUCE's global default LookAndFeel unless given one
     // explicitly here. Scoped to this menu instance (not LookAndFeel::setDefaultLookAndFeel,
     // which would be a single process-wide pointer - unsafe if the host has multiple plugin
-    // instances open, each owning its own VidVSTLookAndFeel).
+    // instances open, each owning its own CueReelLookAndFeel).
     menu.setLookAndFeel(&getLookAndFeel());
 
     const double currentRate = displaySettings.getFrameRateFps();
@@ -143,6 +164,7 @@ void PlayerView::resized()
         filmstripPanel.setBounds(bounds.removeFromBottom(FilmstripPanel::kPreferredPanelHeightPx));
 
     videoFrame.setBounds(bounds);
+    addClipButton.setBounds(bounds.withSizeKeepingCentre(kAddClipButtonWidthPx, kAddClipButtonHeightPx));
 
     transportOverlay.setBounds(bounds.removeFromBottom(28).removeFromLeft(150).reduced(4));
 }
@@ -159,9 +181,19 @@ void PlayerView::paint(juce::Graphics& g)
     g.drawLine(0.0f, static_cast<float>(topBar.getBottom()) - 0.5f, static_cast<float>(topBar.getWidth()),
                static_cast<float>(topBar.getBottom()) - 0.5f);
 
+    auto brandArea = topBar.withTrimmedLeft(kBrandLabelLeftPadPx);
+
+    const auto brandFont = Theme::uiFont(14.0f, true);
+    const juce::String brandText("CUE REEL");
+    const int brandTextWidth = brandFont.getStringWidth(brandText);
+
     g.setColour(Theme::accent);
-    g.setFont(Theme::uiFont(14.0f, true));
-    g.drawText("VIDVST", topBar.withTrimmedLeft(kBrandLabelLeftPadPx), juce::Justification::centredLeft, true);
+    g.setFont(brandFont);
+    g.drawText(brandText, brandArea.removeFromLeft(brandTextWidth), juce::Justification::centredLeft, true);
+
+    g.setColour(Theme::textSecondary);
+    g.setFont(Theme::uiFont(13.0f));
+    g.drawText(" | TATTSAT AUDIO", brandArea, juce::Justification::centredLeft, true);
 }
 
-} // namespace vidvst
+} // namespace cuereel

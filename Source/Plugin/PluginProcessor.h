@@ -6,14 +6,14 @@
 #include "../EditModel/DisplaySettings.h"
 #include "../VideoEngine/VideoEngine.h"
 
-namespace vidvst
+namespace cuereel
 {
 
-class VidVSTAudioProcessor final : public juce::AudioProcessor
+class CueReelAudioProcessor final : public juce::AudioProcessor
 {
 public:
-    VidVSTAudioProcessor();
-    ~VidVSTAudioProcessor() override;
+    CueReelAudioProcessor();
+    ~CueReelAudioProcessor() override;
 
     void prepareToPlay(double sampleRate, int samplesPerBlock) override;
     void releaseResources() override;
@@ -50,7 +50,7 @@ private:
     VideoEngine videoEngine;
     DisplaySettings displaySettings;
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(VidVSTAudioProcessor)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(CueReelAudioProcessor)
 };
 
-} // namespace vidvst
+} // namespace cuereel

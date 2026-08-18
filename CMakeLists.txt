@@ -4,10 +4,10 @@ if(NOT CMAKE_OSX_DEPLOYMENT_TARGET)
     set(CMAKE_OSX_DEPLOYMENT_TARGET 13.0 CACHE STRING "Minimum macOS deployment target")
 endif()
 
-project(VidVST VERSION 0.1.0 LANGUAGES C CXX)
+project(CueReel VERSION 0.1.0 LANGUAGES C CXX)
 
 if(NOT APPLE)
-    message(FATAL_ERROR "VidVST v1 targets macOS only.")
+    message(FATAL_ERROR "Cue Reel v1 targets macOS only.")
 endif()
 
 set(CMAKE_CXX_STANDARD 20)
@@ -21,20 +21,20 @@ include(cmake/CompilerWarnings.cmake)
 
 # Poppins (SIL Open Font License - see Assets/Fonts/OFL.txt), embedded so the UI doesn't depend
 # on the font being installed on the host system. Loaded at runtime via Source/UI/Fonts.h.
-juce_add_binary_data(VidVSTFonts SOURCES
+juce_add_binary_data(CueReelFonts SOURCES
     Assets/Fonts/PoppinsRegular.ttf
     Assets/Fonts/PoppinsMedium.ttf
     Assets/Fonts/PoppinsSemiBold.ttf
     Assets/Fonts/PoppinsBold.ttf
 )
 
-juce_add_plugin(VidVST
+juce_add_plugin(CueReel
     COMPANY_NAME                  "Tattsat Audio"
-    BUNDLE_ID                     "com.tattsataudio.vidvst"
+    BUNDLE_ID                     "com.tattsataudio.cuereel"
     PLUGIN_MANUFACTURER_CODE      Ttst
-    PLUGIN_CODE                   Vvst
+    PLUGIN_CODE                   Cure
     FORMATS                       VST3 AU Standalone
-    PRODUCT_NAME                  "VidVST"
+    PRODUCT_NAME                  "Cue Reel"
     COMPANY_COPYRIGHT              "Tattsat Audio"
     IS_SYNTH                      TRUE
     NEEDS_MIDI_INPUT              FALSE
@@ -46,7 +46,7 @@ juce_add_plugin(VidVST
     AU_MAIN_TYPE                  kAudioUnitType_MusicDevice
 )
 
-target_sources(VidVST PRIVATE
+target_sources(CueReel PRIVATE
     Source/Plugin/PluginProcessor.cpp
     Source/Plugin/PluginEditor.cpp
     Source/VideoEngine/VideoDecoder.cpp
@@ -59,7 +59,7 @@ target_sources(VidVST PRIVATE
     Source/UI/VideoFrameComponent.cpp
     Source/UI/FilmstripPanel.cpp
     Source/UI/FilmstripComponent.cpp
-    Source/UI/VidVSTLookAndFeel.cpp
+    Source/UI/CueReelLookAndFeel.cpp
     Source/UI/Icons.cpp
     Source/UI/IconButton.cpp
     Source/UI/Fonts.cpp
@@ -68,18 +68,18 @@ target_sources(VidVST PRIVATE
     Source/UI/TransportOverlay.cpp
 )
 
-target_include_directories(VidVST PRIVATE Source)
+target_include_directories(CueReel PRIVATE Source)
 
-target_compile_definitions(VidVST PUBLIC
+target_compile_definitions(CueReel PUBLIC
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
     JUCE_VST3_CAN_REPLACE_VST2=0
     JUCE_DISPLAY_SPLASH_SCREEN=0
 )
 
-target_link_libraries(VidVST PRIVATE
+target_link_libraries(CueReel PRIVATE
     ffmpeg_libs
-    VidVSTFonts
+    CueReelFonts
     juce::juce_audio_utils
     juce::juce_audio_processors
     juce::juce_dsp
@@ -90,7 +90,7 @@ target_link_libraries(VidVST PRIVATE
     juce::juce_recommended_warning_flags
 )
 
-vidvst_set_warnings(VidVST)
+cuereel_set_warnings(CueReel)
 
 enable_testing()
 add_subdirectory(Tests)

@@ -1,7 +1,7 @@
 #include "Fonts.h"
 #include <BinaryData.h>
 
-namespace vidvst::Fonts
+namespace cuereel::Fonts
 {
 
 namespace
@@ -38,4 +38,4 @@ juce::Typeface::Ptr bold()
                                                                         BinaryData::PoppinsBold_ttfSize); });
 }
 
-} // namespace vidvst::Fonts
+} // namespace cuereel::Fonts

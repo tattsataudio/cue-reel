@@ -3,22 +3,22 @@
 # See CLAUDE.md "Testing approach" for why VideoEngine/threading changes are verified
 # manually instead.
 
-juce_add_console_app(VidVST_Tests PRODUCT_NAME "VidVST Tests")
+juce_add_console_app(CueReel_Tests PRODUCT_NAME "Cue Reel Tests")
 
-target_sources(VidVST_Tests PRIVATE
+target_sources(CueReel_Tests PRIVATE
     TestRunner.cpp
     ClipTimelineTests.cpp
     FilmstripLayoutTests.cpp
     ${CMAKE_SOURCE_DIR}/Source/EditModel/ClipTimeline.cpp
 )
 
-target_include_directories(VidVST_Tests PRIVATE ${CMAKE_SOURCE_DIR}/Source)
+target_include_directories(CueReel_Tests PRIVATE ${CMAKE_SOURCE_DIR}/Source)
 
-target_link_libraries(VidVST_Tests PRIVATE
+target_link_libraries(CueReel_Tests PRIVATE
     juce::juce_core
     juce::juce_data_structures
     juce::juce_events
     juce::juce_graphics
 )
 
-target_compile_definitions(VidVST_Tests PRIVATE JUCE_STANDALONE_APPLICATION=1)
+target_compile_definitions(CueReel_Tests PRIVATE JUCE_STANDALONE_APPLICATION=1)

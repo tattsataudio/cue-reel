@@ -3,7 +3,7 @@
 #include "Theme.h"
 #include <cmath>
 
-namespace vidvst
+namespace cuereel
 {
 
 void TimeRulerComponent::setTimeRange(double pixelsPerSecondIn, double totalDurationSecondsIn)
@@ -62,4 +62,4 @@ void TimeRulerComponent::paint(juce::Graphics& g)
     }
 }
 
-} // namespace vidvst
+} // namespace cuereel

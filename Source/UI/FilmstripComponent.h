@@ -7,7 +7,7 @@
 #include <map>
 #include <vector>
 
-namespace vidvst
+namespace cuereel
 {
 
 /** Read-only horizontal filmstrip display: one track, clips placed at their own
@@ -98,4 +98,4 @@ private:
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(FilmstripComponent)
 };
 
-} // namespace vidvst
+} // namespace cuereel
