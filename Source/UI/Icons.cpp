@@ -1,5 +1,7 @@
 #include "Icons.h"
 
+#include <cmath>
+
 namespace cuereel::Icons
 {
 
@@ -74,6 +76,38 @@ void drawSpeaker(juce::Graphics& g, juce::Rectangle<float> bounds, juce::Colour 
         g.strokePath(waveInner, stroke);
         g.strokePath(waveOuter, stroke);
     }
+}
+
+void drawGear(juce::Graphics& g, juce::Rectangle<float> bounds, juce::Colour colour, bool /*toggledOn*/)
+{
+    const float size = juce::jmin(bounds.getWidth(), bounds.getHeight());
+    const auto b = bounds.withSizeKeepingCentre(size, size);
+    const auto centre = b.getCentre();
+
+    const float ringRadius = size * 0.28f;
+    const float toothOuter = size * 0.5f;
+    const float hubRadius  = size * 0.12f;
+    const float strokeWidth = juce::jmax(1.4f, size * 0.1f);
+
+    g.setColour(colour);
+
+    // Body: a stroked ring plus eight evenly-spaced radial teeth poking out past it.
+    g.drawEllipse(juce::Rectangle<float>(ringRadius * 2.0f, ringRadius * 2.0f).withCentre(centre), strokeWidth);
+
+    constexpr int numTeeth = 8;
+    for (int i = 0; i < numTeeth; ++i)
+    {
+        const float angle = juce::MathConstants<float>::twoPi * (static_cast<float>(i) / numTeeth);
+        const float cosA = std::cos(angle);
+        const float sinA = std::sin(angle);
+        g.drawLine(centre.x + cosA * (ringRadius - strokeWidth * 0.25f),
+                   centre.y + sinA * (ringRadius - strokeWidth * 0.25f),
+                   centre.x + cosA * toothOuter,
+                   centre.y + sinA * toothOuter,
+                   strokeWidth);
+    }
+
+    g.fillEllipse(juce::Rectangle<float>(hubRadius * 2.0f, hubRadius * 2.0f).withCentre(centre));
 }
 
 } // namespace cuereel::Icons

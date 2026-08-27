@@ -15,4 +15,11 @@ namespace cuereel::Icons
 void drawClock(juce::Graphics& g, juce::Rectangle<float> bounds, juce::Colour colour, bool toggledOn);
 void drawSpeaker(juce::Graphics& g, juce::Rectangle<float> bounds, juce::Colour colour, bool muted);
 
+/** A cog/gear glyph - used only by the Standalone build's audio-settings button (the DAW hosts
+    route device setup through the host, so the plugin editor itself has no settings control).
+    Geometry is fully parametric (concentric rings + evenly-spaced radial teeth), not a
+    hand-tuned polygon, so it scales cleanly without per-size fudging. The toggle-state flag is
+    ignored. */
+void drawGear(juce::Graphics& g, juce::Rectangle<float> bounds, juce::Colour colour, bool toggledOn);
+
 } // namespace cuereel::Icons

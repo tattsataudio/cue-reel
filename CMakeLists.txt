@@ -92,5 +92,15 @@ target_link_libraries(CueReel PRIVATE
 
 cuereel_set_warnings(CueReel)
 
+# The Standalone build swaps JUCE's stock StandaloneFilterApp for a custom JUCEApplication
+# (native macOS title bar + the app's dark LookAndFeel, no floating "Options" button) - see
+# Source/Standalone/StandaloneApp.cpp. Scoped to the Standalone target so the VST3/AU clients
+# are untouched.
+if(TARGET CueReel_Standalone)
+    target_sources(CueReel_Standalone PRIVATE Source/Standalone/StandaloneApp.cpp)
+    target_include_directories(CueReel_Standalone PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/Source)
+    target_compile_definitions(CueReel_Standalone PRIVATE JUCE_USE_CUSTOM_PLUGIN_STANDALONE_APP=1)
+endif()
+
 enable_testing()
 add_subdirectory(Tests)
